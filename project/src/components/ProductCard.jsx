@@ -1,0 +1,48 @@
+import React from 'react';
+import { Star, Clock, ShoppingCart, ShoppingBag } from 'lucide-react';
+
+const ProductCard = ({ product, onOrder, onAddToCart }) => {
+  return (
+    <div className="bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:scale-105">
+
+      <img 
+        src={product.imagenes[0]?.url} 
+        alt={product.nombre}
+        className="w-full h-48 object-cover"
+      />
+      <div className="p-4">
+        <div className="flex justify-between items-start mb-2">
+          <h3 className="text-lg font-semibold">{product.nombre}</h3>
+          <div className="flex gap-2">
+            {product.bestSeller && (
+              <Star className="w-5 h-5 text-yellow-500" />
+            )}
+            {product.recentlySold && (
+              <Clock className="w-5 h-5 text-blue-500" />
+            )}
+          </div>
+        </div>
+        <p className="text-gray-600 text-sm mb-2">{product.description}</p>
+        <p className="text-lg font-bold text-gray-900">${product.preciodetal}</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button
+            onClick={onAddToCart}
+            className="flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-200 transition-colors"
+          >
+            <ShoppingBag className="w-5 h-5" />
+            Agregar
+          </button>
+          <button
+            onClick={() => onOrder(product)}
+            className="flex items-center justify-center gap-2 bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors"
+          >
+            <ShoppingCart className="w-5 h-5" />
+            Comprar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductCard;

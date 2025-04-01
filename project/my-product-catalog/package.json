@@ -1,0 +1,26 @@
+{
+  "name": "my-product-catalog",
+  "version": "1.0.0",
+  "description": "A product catalog application with user authentication and shopping cart functionality.",
+  "main": "src/App.jsx",
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "dependencies": {
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "react-scripts": "4.0.3",
+    "lucide-react": "^0.1.0",
+    "@supabase/supabase-js": "^1.28.0"
+  },
+  "devDependencies": {
+    "eslint": "^7.32.0",
+    "eslint-plugin-react": "^7.27.1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

@@ -1,0 +1,392 @@
+import React, { useState, useEffect } from 'react';
+import { Search, ShoppingBag, UserCircle } from 'lucide-react';
+import { supabase } from './lib/supabase';
+import ProductCard from './components/ProductCard';
+import CategoryFilter from './components/CategoryFilter';
+import Cart from './components/Cart';
+import AuthModal from './components/AuthModal';
+
+function App() {
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [view, setView] = useState('all');
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [cartItems, setCartItems] = useState([]);
+  const [user, setUser] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    fetchProducts();
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchCartItems();
+    }
+  }, [user]);
+
+  const fetchProducts = async () => {
+    try {
+      const { data: articulosData, error: articuloserror } = await supabase
+        .from('articulos')
+        .select(`*`);
+      
+      if (articuloserror) throw articuloserror;
+      const { data: imagenesData, error: imagenesError } = await supabase
+          .from('imagenes')
+          .select('*');
+      if (imagenesError) throw imagenesError;
+      const articulosConImagenes = articulosData.map(articulo => ({
+        ...articulo,
+        imagenes: imagenesData.filter(img => img.articuloid === articulo.id)
+      }));
+      setProducts(articulosConImagenes);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('departamentos')
+        .select('*');
+      
+      if (error) throw error;
+      setCategories(data);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
+  const fetchCartItems = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('carritocomparas')
+        .select(`
+          cantidad,
+          articulos (*)
+        `)
+        .eq('user_id', user.id);
+      
+      if (error) throw error;
+      
+      setCartItems(data.map(item => ({
+        ...item.articulos,
+        quantity: item.cantidad
+      })));
+    } catch (error) {
+      console.error('Error fetching cart items:', error);
+    }
+  };
+
+  const filteredProducts = products.filter(product => {
+    const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
+    const matchesSearch = product.nombre.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesView = 
+      view === 'all' ? true :
+      view === 'bestSellers' ? product.best_seller :
+      view === 'recentlySold' ? product.recently_sold : true;
+    
+    return matchesCategory && matchesSearch && matchesView;
+  });
+
+  const handleAddToCart = async (product) => {
+    if (!user) {
+      setIsAuthOpen(true);
+      return;
+    }
+
+    try {
+      const { data: existingItem } = await supabase
+        .from('carritocompras')
+        .select('cantidad')
+        .eq('user_id', user.id)
+        .eq('articuloid', product.id)
+        .single();
+
+      if (existingItem) {
+        const { error } = await supabase
+          .from('carritocompras')
+          .update({ cantidad: existingItem.cantidad + 1 })
+          .eq('user_id', user.id)
+          .eq('articuloid', product.id);
+
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('carritocompras')
+          .insert({
+            user_id: user.id,
+            articuloid: product.id,
+            cantidad: 1
+          });
+
+        if (error) throw error;
+      }
+
+      await fetchCartItems();
+      setIsCartOpen(true);
+    } catch (error) {
+      console.error('Error updating cart:', error);
+    }
+  };
+
+  const handleUpdateQuantity = async (productId, newQuantity) => {
+    if (newQuantity < 1) return;
+
+    try {
+      const { error } = await supabase
+        .from('carritocompras')
+        .update({ cantidad: newCantidad })
+        .eq('user_id', user.id)
+        .eq('articuloid', productId);
+
+      if (error) throw error;
+      await fetchCartItems();
+    } catch (error) {
+      console.error('Error updating quantity:', error);
+    }
+  };
+
+  const handleRemoveFromCart = async (productId) => {
+    try {
+      const { error } = await supabase
+        .from('carritocompras')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('articuloid', productId);
+
+      if (error) throw error;
+      await fetchCartItems();
+    } catch (error) {
+      console.error('Error removing item:', error);
+    }
+  };
+
+  const handleCheckout = () => {
+    if (!user) {
+      setIsAuthOpen(true);
+      return;
+    }
+    const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    alert(`Total a pagar: $${total.toFixed(2)}`);
+  };
+
+  const handleLogin = async (credentials) => {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: credentials.email,
+        password: credentials.password
+      });
+
+      if (error) throw error;
+      setIsAuthOpen(false);
+    } catch (error) {
+      console.error('Error logging in:', error);
+      alert('Error al iniciar sesión: ' + error.message);
+    }
+  };
+
+  const handleRegister = async (userData) => {
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: userData.email,
+        password: userData.password,
+        options: {
+          data: {
+            name: userData.name
+          }
+        }
+      });
+
+      if (error) throw error;
+      setIsAuthOpen(false);
+      alert('Registro exitoso. Ya puedes iniciar sesión.');
+    } catch (error) {
+      console.error('Error registering:', error);
+      alert('Error al registrarse: ' + error.message);
+    }
+  };
+
+  const handleOrder = (product) => {
+    if (!user) {
+      setIsAuthOpen(true);
+      return;
+    }
+    
+    const message = `Hola, me interesa el producto ${product.name} por $${product.price}`;
+    const whatsappUrl = `https://wa.me/1234567890?text=${encodeURIComponent(message)}`;
+    const mailtoUrl = `mailto:ventas@ejemplo.com?subject=Orden de ${product.name}&body=${encodeURIComponent(message)}`;
+
+    const orderModal = document.createElement('div');
+    orderModal.innerHTML = `
+      <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg p-6 max-w-sm w-full">
+          <h3 class="text-lg font-semibold mb-4">¿Cómo deseas realizar tu pedido?</h3>
+          <div class="space-y-3">
+            <a href="${whatsappUrl}" target="_blank" class="flex items-center justify-center gap-2 w-full bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-600">
+              <span>WhatsApp</span>
+            </a>
+            <a href="${mailtoUrl}" class="flex items-center justify-center gap-2 w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600">
+              <span>Correo</span>
+            </a>
+            <button class="w-full border border-gray-300 py-2 px-4 rounded-md hover:bg-gray-100" onclick="this.parentElement.parentElement.parentElement.remove()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(orderModal);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-emerald-500 border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-stone-700">
+      <header className="bg-stone-800 shadow-sm sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold text-white">Sonimax Plus</h1>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setIsCartOpen(true)}
+                className="relative p-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+              >
+                <ShoppingBag className="w-6 h-6 text-white hover:text-gray-800 " />
+                {cartItems.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center hover:text-gray-800">
+                    {cartItems.length}
+                  </span>
+                )}
+              </button>
+              <button
+                onClick={() => setIsAuthOpen(true)}
+                className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+              >
+                <UserCircle className="w-6 h-6" />
+                <span>{user ? user.email : 'Ingresar'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Buscar productos..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+        </div>
+
+        <div className="flex gap-4 mb-6 overflow-x-auto pb-2">
+          <button
+            onClick={() => setView('all')}
+            className={`px-4 py-2 rounded-md ${
+              view === 'all' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+            } font-semibold`}
+          >
+            Todos
+          </button>
+          <button
+            onClick={() => setView('bestSellers')}
+            className={`px-4 py-2 rounded-md ${
+              view === 'bestSellers' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+            } font-semibold`}
+          >
+            10 Más Vendidos
+          </button>
+          <button
+            onClick={() => setView('recentlySold')}
+            className={`px-4 py-2 rounded-md ${
+              view === 'recentlySold' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+            } font-semibold`}
+          >
+            Últimas Novedades
+          </button>
+        </div>
+
+        <CategoryFilter
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredProducts.map(product => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onOrder={handleOrder}
+              onAddToCart={() => handleAddToCart(product)}
+            />
+          ))}
+        </div>
+
+        {filteredProducts.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-gray-500">No se encontraron productos que coincidan con tu búsqueda.</p>
+          </div>
+        )}
+      </main>
+      <footer className="bg-stone-800 shadow-sm sticky top-0 z-40">
+      <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <p className="text-l font-bold text-white">VAS Consultores</p>
+        </div>
+        </div>
+      </footer>
+      <Cart
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cartItems}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemove={handleRemoveFromCart}
+        onCheckout={handleCheckout}
+      />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onLogin={handleLogin}
+        onRegister={handleRegister}
+      />
+    </div>
+  );
+}
+
+export default App;
