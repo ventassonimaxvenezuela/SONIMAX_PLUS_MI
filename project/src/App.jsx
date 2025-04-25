@@ -234,10 +234,9 @@ function App() {
       setIsAuthOpen(true);
       return;
     }
-    
-    const message = `Hola, me interesa el producto ${product.name} por $${product.price}`;
-    const whatsappUrl = `https://wa.me/1234567890?text=${encodeURIComponent(message)}`;
-    const mailtoUrl = `mailto:ventas@ejemplo.com?subject=Orden de ${product.name}&body=${encodeURIComponent(message)}`;
+    const message = `Hola, me interesa el producto ${product.nombre} \n Precio al detal:  $${product.preciodetal} \n Precio por mayor: $${product.preciomayor} \n Solicitado por: ${user.email} \n \n Link: https://vasconsultores.com.ve/`;
+    const whatsappUrl = `https://wa.me/584245581550?text=${encodeURIComponent(message)}`;
+    const mailtoUrl = `mailto:moisesbuniak@gmail.com?subject=Orden de ${product.description}&body=${encodeURIComponent(message)}`;
 
     const orderModal = document.createElement('div');
     orderModal.innerHTML = `
