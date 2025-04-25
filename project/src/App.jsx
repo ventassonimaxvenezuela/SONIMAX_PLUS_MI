@@ -274,7 +274,8 @@ function App() {
       <header className="bg-stone-800 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-white">Sonimax Plus</h1>
+          <img src='/assets/images/logo.png' alt='logo' className='h-12 w-24' />
+            <h1 className="text-2xl font-bold text-white">Cátalogo de productos</h1>
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setIsCartOpen(true)}
