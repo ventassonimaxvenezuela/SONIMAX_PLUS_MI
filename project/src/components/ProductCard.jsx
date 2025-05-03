@@ -23,8 +23,8 @@ const ProductCard = ({ product, onOrder, onAddToCart }) => {
           </div>
         </div>
         <p className="text-gray-600 text-sm mb-2">{product.description}</p>
-        <p className="text-lg font-bold text-gray-900">${Number(product.preciodetal).toFixed(2)}</p>
-        <p className="text-lg font-bold text-gray-900">${Number(product.preciomayor).toFixed(2)}</p>
+        <p className='text-base font-semibold text-gray-700'>Precio Detal: <span className="text-lg font-bold text-gray-900">${Number(product.preciodetal).toFixed(2)}</span></p>
+        <p className='text-base font-semibold text-gray-700'>Precio Mayor: <span className="text-lg font-bold text-gray-900">${Number(product.preciomayor).toFixed(2)}</span></p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {/* <button
             onClick={onAddToCart}
