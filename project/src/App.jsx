@@ -276,7 +276,7 @@ function App() {
           <img src='/assets/images/logo.png' alt='logo' className='h-12 w-24' />
             <h1 className="text-2xl font-bold text-white">Cátalogo de productos</h1>
             <div className="flex items-center gap-4">
-              <button
+              {/* <button
                 onClick={() => setIsCartOpen(true)}
                 className="relative p-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
               >
@@ -286,7 +286,7 @@ function App() {
                     {cartItems.length}
                   </span>
                 )}
-              </button>
+              </button> */}
               <button
                 onClick={() => setIsAuthOpen(true)}
                 className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
@@ -315,7 +315,7 @@ function App() {
 
         <div className="flex gap-4 mb-6 overflow-x-auto pb-2">
           <button
-            onClick={() => setView('all')}
+            onClick={() => {setView('all'); setSelectedCategory('all')}}
             className={`px-4 py-2 rounded-md ${
               view === 'all' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
             } font-semibold`}
