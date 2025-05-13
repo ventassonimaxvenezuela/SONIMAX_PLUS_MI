@@ -11,7 +11,7 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick }) => {
       <img
         src={product.imagenes[0]?.url}
         alt={product.nombre}
-        className="w-full h-48 object-cover cursor-pointer"
+        className="w-full h-auto object-contain cursor-pointer"
         onClick={onImageClick}
       />
       <div className="p-4">
