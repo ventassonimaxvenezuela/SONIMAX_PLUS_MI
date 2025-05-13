@@ -26,7 +26,7 @@ function App() {
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch(searchTerm);
-    }, 200);
+    }, 100);
 
     return () => {
       clearTimeout(handler);
@@ -115,17 +115,31 @@ function App() {
     }
   };
 
-  const filteredProducts = useMemo (() => products.filter(product => {
-    const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
-    const matchesSearch = product.nombre.toLowerCase().includes(debouncedSearch.toLowerCase());
-    const matchesView = 
-      view === 'all' ? true :
-      view === 'bestSellers' ? product.best_seller :
-      view === 'recentlySold' ? product.recently_sold : true;
-    
-    return matchesCategory && matchesSearch && matchesView;
-  }),
-  [products, selectedCategory, debouncedSearch, view]);
+ const filteredProducts = useMemo(() => {
+  // Si el usuario usa '*', separamos las palabras
+  if (debouncedSearch.includes('*')) {
+    const [startWord, ...rest] = debouncedSearch.split('*').map(w => w.trim().toLowerCase());
+    return products.filter(product => {
+      const nombre = product.nombre.toLowerCase();
+      // El nombre debe empezar por startWord y contener todas las demás palabras
+      return (
+        nombre.startsWith(startWord) &&
+        rest.every(word => nombre.includes(word))
+      );
+    });
+  } else {
+    // Búsqueda normal
+    return products.filter(product => {
+      const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
+      const matchesSearch = product.nombre.toLowerCase().includes(debouncedSearch.toLowerCase());
+      const matchesView =
+        view === 'all' ? true :
+        view === 'bestSellers' ? product.best_seller :
+        view === 'recentlySold' ? product.recently_sold : true;
+      return matchesCategory && matchesSearch && matchesView;
+    });
+  }
+}, [products, selectedCategory, debouncedSearch, view]);
 
   const handleAddToCart = async (product) => {
     if (!user) {
