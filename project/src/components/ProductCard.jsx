@@ -1,14 +1,18 @@
-import React from 'react';
+import { useState } from 'react';
 import { Star, Clock, ShoppingCart, ShoppingBag } from 'lucide-react';
 
-const ProductCard = ({ product, onOrder, onAddToCart }) => {
+
+const ProductCard = ({ product, onOrder, onAddToCart, onImageClick }) => {
+  
+
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:scale-105">
 
-      <img 
-        src={product.imagenes[0]?.url} 
+      <img
+        src={product.imagenes[0]?.url}
         alt={product.nombre}
-        className="w-full h-48 object-cover"
+        className="w-full h-48 object-cover cursor-pointer"
+        onClick={onImageClick}
       />
       <div className="p-4">
         <div className="flex justify-between items-start mb-2">
@@ -42,6 +46,7 @@ const ProductCard = ({ product, onOrder, onAddToCart }) => {
           </button>
         </div>
       </div>
+      
     </div>
   );
 };

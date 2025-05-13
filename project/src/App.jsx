@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect , useMemo} from 'react';
 import { Search, ShoppingBag, UserCircle } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import ProductCard from './components/ProductCard';
 import CategoryFilter from './components/CategoryFilter';
 import Cart from './components/Cart';
 import AuthModal from './components/AuthModal';
+import ImageModal from './components/ImageModal';
+
 
 function App() {
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -12,11 +14,24 @@ function App() {
   const [view, setView] = useState('all');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
   const [cartItems, setCartItems] = useState([]);
   const [user, setUser] = useState(null);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 200);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchTerm]);
 
   useEffect(() => {
     // Check for existing session
@@ -100,16 +115,17 @@ function App() {
     }
   };
 
-  const filteredProducts = products.filter(product => {
+  const filteredProducts = useMemo (() => products.filter(product => {
     const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
-    const matchesSearch = product.nombre.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = product.nombre.toLowerCase().includes(debouncedSearch.toLowerCase());
     const matchesView = 
       view === 'all' ? true :
       view === 'bestSellers' ? product.best_seller :
       view === 'recentlySold' ? product.recently_sold : true;
     
     return matchesCategory && matchesSearch && matchesView;
-  });
+  }),
+  [products, selectedCategory, debouncedSearch, view]);
 
   const handleAddToCart = async (product) => {
     if (!user) {
@@ -260,6 +276,16 @@ function App() {
     document.body.appendChild(orderModal);
   };
 
+  const openImageModal = (image) => {
+    setSelectedImage(image);
+    setIsImageModalOpen(true);
+  };
+
+  const closeImageModal = () => {
+    setIsImageModalOpen(false);
+    setSelectedImage(null);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -273,8 +299,8 @@ function App() {
       <header className="bg-stone-800 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-          <img src='/assets/images/logo.png' alt='logo' className='h-12 w-24' />
-            <h1 className="text-2xl font-bold text-white">Cátalogo de productos</h1>
+            <img src='/assets/images/logo.png' alt='logo' className='h-12 w-24' />
+            <h1 className="text-2xl font-bold text-white"><span className="hidden md:inline">Cátalogo de productos</span></h1>
             <div className="flex items-center gap-4">
               {/* <button
                 onClick={() => setIsCartOpen(true)}
@@ -310,6 +336,16 @@ function App() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
+                aria-label="Limpiar búsqueda"
+              >
+                ×
+              </button>
+  )}
           </div>
         </div>
 
@@ -353,6 +389,7 @@ function App() {
               product={product}
               onOrder={handleOrder}
               onAddToCart={() => handleAddToCart(product)}
+              onImageClick={() => openImageModal(product.imagenes[0]?.url)}
             />
           ))}
         </div>
@@ -364,11 +401,18 @@ function App() {
         )}
       </main>
       <footer className="bg-stone-800 shadow-sm sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 py-4">
+        <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <p className="text-l font-bold text-white">VAS Consultores</p>
+            <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Consultores y Sistemas</a></p>
+          </div>
         </div>
-        </div>
+        <div className="max-w-7xl mx-auto px-4 py-4">
+    <div className="flex items-center justify-between">
+      <p className="text-l font-bold text-white">
+        © {new Date().getFullYear()} Todos los derechos reservados.
+      </p>
+    </div>
+  </div>
       </footer>
       <Cart
         isOpen={isCartOpen}
@@ -384,6 +428,12 @@ function App() {
         onClose={() => setIsAuthOpen(false)}
         onLogin={handleLogin}
         onRegister={handleRegister}
+      />
+
+      <ImageModal
+        isOpen={isImageModalOpen}
+        onClose={closeImageModal}
+        imageSrc={selectedImage}
       />
     </div>
   );
