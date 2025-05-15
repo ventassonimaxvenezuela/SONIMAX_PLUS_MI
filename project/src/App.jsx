@@ -1,4 +1,4 @@
-import React, { useState, useEffect , useMemo} from 'react';
+import React, { useState, useEffect , useMemo, useRef} from 'react';
 import { Search, ShoppingBag, UserCircle } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import ProductCard from './components/ProductCard';
@@ -21,17 +21,28 @@ function App() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [inputValue, setInputValue] = useState('');
+  const [showSearch, setShowSearch] = useState(true);
+  const lastScrollY = useRef(window.scrollY);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
-    }, 100);
-
-    return () => {
-      clearTimeout(handler);
+    const handleScroll = () => {
+      console.log('scrollY', window.scrollY);
+      console.log('lastScrollY', lastScrollY.current);
+      if (window.scrollY < lastScrollY.current) {
+        setShowSearch(true); // Scroll up: mostrar búsqueda
+      // } else if (window.scrollY > lastScrollY.current) {
+      //   setShowSearch(false); // Scroll down: ocultar búsqueda
+      }
+      lastScrollY.current = window.scrollY;
     };
-  }, [searchTerm]);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+
 
   useEffect(() => {
     // Check for existing session
@@ -117,8 +128,8 @@ function App() {
 
  const filteredProducts = useMemo(() => {
   // Si el usuario usa '*', separamos las palabras
-  if (debouncedSearch.includes('*')) {
-    const [startWord, ...rest] = debouncedSearch.split('*').map(w => w.trim().toLowerCase());
+  if (searchTerm.includes('*')) {
+    const [startWord, ...rest] = searchTerm.split('*').map(w => w.trim().toLowerCase());
     return products.filter(product => {
       const nombre = product.nombre.toLowerCase();
       // El nombre debe empezar por startWord y contener todas las demás palabras
@@ -131,7 +142,7 @@ function App() {
     // Búsqueda normal
     return products.filter(product => {
       const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
-      const matchesSearch = product.nombre.toLowerCase().includes(debouncedSearch.toLowerCase());
+      const matchesSearch = product.nombre.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesView =
         view === 'all' ? true :
         view === 'bestSellers' ? product.best_seller :
@@ -139,7 +150,12 @@ function App() {
       return matchesCategory && matchesSearch && matchesView;
     });
   }
-}, [products, selectedCategory, debouncedSearch, view]);
+}, [products, selectedCategory, searchTerm, view]);
+ 
+const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredProducts.slice(start, start + pageSize);
+  }, [filteredProducts, currentPage, pageSize]);
 
   const handleAddToCart = async (product) => {
     if (!user) {
@@ -307,7 +323,7 @@ function App() {
       </div>
     );
   }
-
+ 
   return (
     <div className="min-h-screen bg-stone-700">
       <header className="bg-stone-800 shadow-sm sticky top-0 z-40">
@@ -337,35 +353,52 @@ function App() {
             </div>
           </div>
         </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 py-6">
-        <div className="mb-6">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <div className="max-w-7xl mx-auto px-4 py-62">
+        {console.log('showSearch', showSearch)}
+      {showSearch && (
+          <div className="mb-6 transition-all duration-300">
+            
+            <div className="relative">
             <input
               type="text"
               placeholder="Buscar productos..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') setSearchTerm(inputValue);
+              }}
+              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
             />
-            {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm(inputValue)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500 bg-gray-100 rounded-full p-2"
+              aria-label="Buscar"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            {inputValue && (
               <button
                 type="button"
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
+                onClick={() => { setInputValue(''); setSearchTerm(''); }}
+                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
                 aria-label="Limpiar búsqueda"
               >
                 ×
               </button>
-  )}
-          </div>
+            )}
+              </div>
+            </div>
+        )}
         </div>
+      </header>
+      
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        
 
         <div className="flex gap-4 mb-6 overflow-x-auto pb-2">
           <button
-            onClick={() => {setView('all'); setSelectedCategory('all')}}
+            onClick={() => {setView('all'); setSelectedCategory('all'); setSearchTerm('');}}
             className={`px-4 py-2 rounded-md ${
               view === 'all' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
             } font-semibold`}
@@ -373,7 +406,7 @@ function App() {
             Todos
           </button>
           <button
-            onClick={() => setView('bestSellers')}
+            onClick={() => {setView('bestSellers'); setSearchTerm('');}}
             className={`px-4 py-2 rounded-md ${
               view === 'bestSellers' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
             } font-semibold`}
@@ -381,7 +414,7 @@ function App() {
             10 Más Vendidos
           </button>
           <button
-            onClick={() => setView('recentlySold')}
+            onClick={() => {setView('recentlySold'); setSearchTerm('');}}
             className={`px-4 py-2 rounded-md ${
               view === 'recentlySold' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
             } font-semibold`}
@@ -393,11 +426,11 @@ function App() {
         <CategoryFilter
           categories={categories}
           selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
+          onSelectCategory={category => { setSelectedCategory(category); setSearchTerm(''); }}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredProducts.map(product => (
+          {paginatedProducts.map(product => (
             <ProductCard
               key={product.id}
               product={product}
@@ -413,6 +446,38 @@ function App() {
             <p className="text-gray-500">No se encontraron productos que coincidan con tu búsqueda.</p>
           </div>
         )}
+
+        <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-2 py-4">
+          <div>
+            <label className="mr-2 text-white">Productos por página:</label>
+            <select
+              value={pageSize}
+              onChange={e => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
+              className="rounded px-2 py-1"
+            >
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+              <option value={200}>200</option>
+            </select>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Anterior
+            </button>
+            <span className="text-white">{currentPage} / {Math.ceil(filteredProducts.length / pageSize)}</span>
+            <button
+              onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredProducts.length / pageSize), p + 1))}
+              disabled={currentPage === Math.ceil(filteredProducts.length / pageSize)}
+              className="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Siguiente
+            </button>
+          </div>
+        </div>
       </main>
       <footer className="bg-stone-800 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4">
