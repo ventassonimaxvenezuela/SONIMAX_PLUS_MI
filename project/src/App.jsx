@@ -22,15 +22,13 @@ function App() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(50);
   const [inputValue, setInputValue] = useState('');
   const [showSearch, setShowSearch] = useState(true);
   const lastScrollY = useRef(window.scrollY);
 
   useEffect(() => {
     const handleScroll = () => {
-      console.log('scrollY', window.scrollY);
-      console.log('lastScrollY', lastScrollY.current);
       if (window.scrollY < lastScrollY.current) {
         setShowSearch(true); // Scroll up: mostrar búsqueda
       // } else if (window.scrollY > lastScrollY.current) {
@@ -353,8 +351,7 @@ const paginatedProducts = useMemo(() => {
             </div>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 py-62">
-        {console.log('showSearch', showSearch)}
+        <div className="max-w-7xl mx-auto px-4 pb-1">
       {showSearch && (
           <div className="mb-6 transition-all duration-300">
             
@@ -372,7 +369,7 @@ const paginatedProducts = useMemo(() => {
             <button
               type="button"
               onClick={() => setSearchTerm(inputValue)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500 bg-gray-100 rounded-full p-2"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-red-500 bg-gray-200 rounded-full p-2"
               aria-label="Buscar"
             >
               <Search className="w-5 h-5" />
@@ -462,7 +459,10 @@ const paginatedProducts = useMemo(() => {
           </div>
           <div className="flex gap-2">
             <button
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              onClick={() =>{
+                setCurrentPage(p => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
               disabled={currentPage === 1}
               className="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
             >
@@ -470,7 +470,10 @@ const paginatedProducts = useMemo(() => {
             </button>
             <span className="text-white">{currentPage} / {Math.ceil(filteredProducts.length / pageSize)}</span>
             <button
-              onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredProducts.length / pageSize), p + 1))}
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+                setCurrentPage(p => Math.min(Math.ceil(filteredProducts.length / pageSize), p + 1));
+              }}
               disabled={currentPage === Math.ceil(filteredProducts.length / pageSize)}
               className="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
             >
