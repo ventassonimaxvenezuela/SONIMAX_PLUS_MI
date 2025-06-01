@@ -1,4 +1,4 @@
-import React, { useState, useEffect , useMemo, useRef} from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, ShoppingBag, UserCircle } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import ProductCard from './components/ProductCard';
@@ -138,15 +138,15 @@ function App() {
     });
   } else {
     // Búsqueda normal
-    return products.filter(product => {
-      const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
-      const matchesSearch = product.nombre.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesView =
-        view === 'all' ? true :
-        view === 'bestSellers' ? product.best_seller :
-        view === 'recentlySold' ? product.recently_sold : true;
-      return matchesCategory && matchesSearch && matchesView;
-    });
+  return products.filter(product => {
+    const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
+    const matchesSearch = product.nombre.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesView =
+      view === 'all' ? true :
+      view === 'bestSellers' ? product.best_seller :
+      view === 'recentlySold' ? product.recently_sold : true;
+    return matchesCategory && matchesSearch && matchesView;
+  });
   }
 }, [products, selectedCategory, searchTerm, view]);
  
@@ -202,7 +202,7 @@ const paginatedProducts = useMemo(() => {
     try {
       const { error } = await supabase
         .from('carritocompras')
-        .update({ cantidad: newCantidad })
+        .update({ cantidad: newQuantity })
         .eq('user_id', user.id)
         .eq('articuloid', productId);
 
@@ -314,6 +314,38 @@ const paginatedProducts = useMemo(() => {
     setSelectedImage(null);
   };
 
+  // Carrusel
+  const carouselImages = [
+    '/assets/images/carrusel1.png',
+    '/assets/images/carrusel2.png',
+    '/assets/images/carrusel3.png',
+  ];
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const carouselInterval = useRef(null);
+
+  useEffect(() => {
+    // Loop infinito automático
+    carouselInterval.current = setInterval(() => {
+      setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    }, 3500);
+    return () => clearInterval(carouselInterval.current);
+  }, []);
+
+  const handlePrev = () => {
+    setCarouselIndex(idx => (idx - 1 + carouselImages.length) % carouselImages.length);
+    clearInterval(carouselInterval.current);
+    carouselInterval.current = setInterval(() => {
+      setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    }, 3500);
+  };
+  const handleNext = () => {
+    setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    clearInterval(carouselInterval.current);
+    carouselInterval.current = setInterval(() => {
+      setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    }, 3500);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -323,7 +355,7 @@ const paginatedProducts = useMemo(() => {
   }
  
   return (
-    <div className="min-h-screen bg-stone-700">
+    <div className="min-h-screen bg-gray-100">
       <header className="bg-stone-800 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
@@ -391,39 +423,47 @@ const paginatedProducts = useMemo(() => {
       </header>
       
       <main className="max-w-7xl mx-auto px-4 py-6">
-        
-
-        <div className="flex gap-4 mb-6 overflow-x-auto pb-2">
+        {/* Carrusel de imágenes con loop infinito y controles */}
+        <div className="mb-6 w-full bg-gray-400 rounded-lg overflow-hidden flex items-center justify-center relative" style={{ minHeight: '200px' }}>
           <button
-            onClick={() => {setView('all'); setSelectedCategory('all'); setSearchTerm('');}}
-            className={`px-4 py-2 rounded-md ${
-              view === 'all' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-            } font-semibold`}
+            onClick={handlePrev}
+            aria-label="Anterior"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
+            style={{ backdropFilter: 'blur(2px)' }}
           >
-            Todos
+            &#60;
           </button>
+          <img
+            src={carouselImages[carouselIndex]}
+            alt={`Carrusel ${carouselIndex + 1}`}
+            className="w-full max-w-md object-cover snap-center transition-all duration-700"
+            style={{ minWidth: '100%' }}
+          />
           <button
-            onClick={() => {setView('bestSellers'); setSearchTerm('');}}
-            className={`px-4 py-2 rounded-md ${
-              view === 'bestSellers' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-            } font-semibold`}
+            onClick={handleNext}
+            aria-label="Siguiente"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
+            style={{ backdropFilter: 'blur(2px)' }}
           >
-            10 Más Vendidos
-          </button>
-          <button
-            onClick={() => {setView('recentlySold'); setSearchTerm('');}}
-            className={`px-4 py-2 rounded-md ${
-              view === 'recentlySold' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-            } font-semibold`}
-          >
-            Últimas Novedades
+            &#62;
           </button>
         </div>
-
+        {/* Fin Carrusel */}
         <CategoryFilter
           categories={categories}
           selectedCategory={selectedCategory}
-          onSelectCategory={category => { setSelectedCategory(category); setSearchTerm(''); }}
+          onSelectCategory={category => {
+            setSelectedCategory(category);
+            setCurrentPage(1);
+            setSearchTerm('');
+            setView('all');
+          }}
+          view={view}
+          onViewChange={v => {
+            setView(v);
+            setCurrentPage(1);
+            setSelectedCategory('all');
+          }}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
