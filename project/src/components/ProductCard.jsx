@@ -39,7 +39,7 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick }) => {
           </button> */}
           <button
             onClick={() => onOrder(product)}
-            className="flex items-center justify-center gap-2 bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors"
+            className="flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
           >
             <ShoppingCart className="w-5 h-5" />
             Comprar
