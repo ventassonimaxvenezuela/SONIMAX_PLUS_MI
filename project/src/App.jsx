@@ -356,38 +356,14 @@ const paginatedProducts = useMemo(() => {
  
   return (
     <div className="min-h-screen bg-gray-100">
-      <header className="bg-stone-800 shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <img src='/assets/images/logo.png' alt='logo' className='h-12 w-24' />
-            <h1 className="text-2xl font-bold text-white"><span className="hidden md:inline">Cátalogo de productos</span></h1>
-            <div className="flex items-center gap-4">
-              {/* <button
-                onClick={() => setIsCartOpen(true)}
-                className="relative p-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
-              >
-                <ShoppingBag className="w-6 h-6 text-white hover:text-gray-800 " />
-                {cartItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center hover:text-gray-800">
-                    {cartItems.length}
-                  </span>
-                )}
-              </button> */}
-              <button
-                onClick={() => setIsAuthOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
-              >
-                <UserCircle className="w-6 h-6" />
-                <span>{user ? user.email : 'Ingresar'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 pb-1">
-      {showSearch && (
-          <div className="mb-6 transition-all duration-300">
-            
-            <div className="relative">
+      <header className="bg-stone-800 shadow-sm sticky top-0 z-40 border-b-4 border-green-500">
+    <div className="max-w-7xl mx-auto px-4 py-4">
+      <div className="flex items-center justify-between gap-4">
+        {/* Logo a la izquierda */}
+        <img src='/assets/images/logo.png' alt='logo' className='h-36 w-42 mr-4' />
+        {/* Buscador en el centro SOLO en desktop */}
+        <div className="hidden md:flex flex-1 justify-center">
+          <div className="relative w-full max-w-lg">
             <input
               type="text"
               placeholder="Buscar productos..."
@@ -396,7 +372,7 @@ const paginatedProducts = useMemo(() => {
               onKeyDown={e => {
                 if (e.key === 'Enter') setSearchTerm(inputValue);
               }}
-              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <button
               type="button"
@@ -416,11 +392,68 @@ const paginatedProducts = useMemo(() => {
                 ×
               </button>
             )}
-              </div>
-            </div>
-        )}
+          </div>
         </div>
-      </header>
+        {/* Botón de usuario a la derecha */}
+        <button
+          onClick={() => setIsAuthOpen(true)}
+          className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+        >
+          <UserCircle className="w-6 h-6" />
+          <span>{user ? user.email : 'Ingresar'}</span>
+        </button>
+      </div>
+      {/* Buscador debajo del logo SOLO en móvil */}
+      <div className="block md:hidden mt-3">
+        <div className="relative w-full max-w-lg mx-auto">
+          <input
+            type="text"
+            placeholder="Buscar productos..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') setSearchTerm(inputValue);
+            }}
+            className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+          <button
+            type="button"
+            onClick={() => setSearchTerm(inputValue)}
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-red-500 bg-gray-200 rounded-full p-2"
+            aria-label="Buscar"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+          {inputValue && (
+            <button
+              type="button"
+              onClick={() => { setInputValue(''); setSearchTerm(''); }}
+              className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
+              aria-label="Limpiar búsqueda"
+            >
+              ×
+            </button>
+          )}
+        </div>
+      </div>
+      <CategoryFilter
+      categories={categories}
+      selectedCategory={selectedCategory}
+      onSelectCategory={category => {
+        setSelectedCategory(category);
+        setCurrentPage(1);
+        setSearchTerm('');
+        setView('all');
+      }}
+      view={view}
+      onViewChange={v => {
+        setView(v);
+        setCurrentPage(1);
+        setSelectedCategory('all');
+      }}
+    />
+    </div>
+  </header>
       
       <main className="max-w-7xl mx-auto px-4 py-6">
         {/* Carrusel de imágenes con loop infinito y controles */}
@@ -449,22 +482,7 @@ const paginatedProducts = useMemo(() => {
           </button>
         </div>
         {/* Fin Carrusel */}
-        <CategoryFilter
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={category => {
-            setSelectedCategory(category);
-            setCurrentPage(1);
-            setSearchTerm('');
-            setView('all');
-          }}
-          view={view}
-          onViewChange={v => {
-            setView(v);
-            setCurrentPage(1);
-            setSelectedCategory('all');
-          }}
-        />
+        
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {paginatedProducts.map(product => (
