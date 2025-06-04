@@ -346,6 +346,9 @@ const paginatedProducts = useMemo(() => {
     }, 3500);
   };
 
+  // Determinar si mostrar el carrusel
+  const showCarousel = (selectedCategory === 'all' && !searchTerm && view === 'all');
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -456,31 +459,33 @@ const paginatedProducts = useMemo(() => {
   </header>
       
       <main className="max-w-7xl mx-auto px-4 py-6">
-        {/* Carrusel de imágenes con loop infinito y controles */}
-        <div className="mb-6 w-full bg-gray-400 rounded-lg overflow-hidden flex items-center justify-center relative" style={{ minHeight: '200px' }}>
-          <button
-            onClick={handlePrev}
-            aria-label="Anterior"
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
-            style={{ backdropFilter: 'blur(2px)' }}
-          >
-            &#60;
-          </button>
-          <img
-            src={carouselImages[carouselIndex]}
-            alt={`Carrusel ${carouselIndex + 1}`}
-            className="w-full max-w-md object-cover snap-center transition-all duration-700"
-            style={{ minWidth: '100%' }}
-          />
-          <button
-            onClick={handleNext}
-            aria-label="Siguiente"
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
-            style={{ backdropFilter: 'blur(2px)' }}
-          >
-            &#62;
-          </button>
-        </div>
+        {/* Carrusel de imágenes solo si showCarousel es true */}
+        {showCarousel && (
+          <div className="mb-6 w-full bg-gray-400 rounded-lg overflow-hidden flex items-center justify-center relative" style={{ minHeight: '200px' }}>
+            <button
+              onClick={handlePrev}
+              aria-label="Anterior"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
+              style={{ backdropFilter: 'blur(2px)' }}
+            >
+              &#60;
+            </button>
+            <img
+              src={carouselImages[carouselIndex]}
+              alt={`Carrusel ${carouselIndex + 1}`}
+              className="w-full max-w-md object-cover snap-center transition-all duration-700"
+              style={{ minWidth: '100%' }}
+            />
+            <button
+              onClick={handleNext}
+              aria-label="Siguiente"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
+              style={{ backdropFilter: 'blur(2px)' }}
+            >
+              &#62;
+            </button>
+          </div>
+        )}
         {/* Fin Carrusel */}
         
 
