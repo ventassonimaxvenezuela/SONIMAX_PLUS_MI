@@ -406,55 +406,79 @@ const paginatedProducts = useMemo(() => {
           <span>{user ? user.email : 'Ingresar'}</span>
         </button>
       </div>
-      {/* Buscador debajo del logo SOLO en móvil */}
+      {/* Buscador y menú hamburguesa en móvil */}
       <div className="block md:hidden mt-3">
-        <div className="relative w-full max-w-lg mx-auto">
-          <input
-            type="text"
-            placeholder="Buscar productos..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter') setSearchTerm(inputValue);
+        <div className="flex items-center w-full max-w-lg mx-auto gap-2">
+          {/* CategoryFilter hamburguesa a la izquierda */}
+          <CategoryFilter
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={category => {
+              setSelectedCategory(category);
+              setCurrentPage(1);
+              setSearchTerm('');
+              setView('all');
             }}
-            className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            view={view}
+            onViewChange={v => {
+              setView(v);
+              setCurrentPage(1);
+              setSelectedCategory('all');
+            }}
           />
-          <button
-            type="button"
-            onClick={() => setSearchTerm(inputValue)}
-            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-red-500 bg-gray-200 rounded-full p-2"
-            aria-label="Buscar"
-          >
-            <Search className="w-5 h-5" />
-          </button>
-          {inputValue && (
+          {/* Buscador */}
+          <div className="relative flex-1">
+            <input
+              type="text"
+              placeholder="Buscar productos..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') setSearchTerm(inputValue);
+              }}
+              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
             <button
               type="button"
-              onClick={() => { setInputValue(''); setSearchTerm(''); }}
-              className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
-              aria-label="Limpiar búsqueda"
+              onClick={() => setSearchTerm(inputValue)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-red-500 bg-gray-200 rounded-full p-2"
+              aria-label="Buscar"
             >
-              ×
+              <Search className="w-5 h-5" />
             </button>
-          )}
+            {inputValue && (
+              <button
+                type="button"
+                onClick={() => { setInputValue(''); setSearchTerm(''); }}
+                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
+                aria-label="Limpiar búsqueda"
+              >
+                ×
+              </button>
+            )}
+          </div>
         </div>
       </div>
-      <CategoryFilter
-      categories={categories}
-      selectedCategory={selectedCategory}
-      onSelectCategory={category => {
-        setSelectedCategory(category);
-        setCurrentPage(1);
-        setSearchTerm('');
-        setView('all');
-      }}
-      view={view}
-      onViewChange={v => {
-        setView(v);
-        setCurrentPage(1);
-        setSelectedCategory('all');
-      }}
-    />
+      {/* Fin móvil */}
+      {/* Desktop: CategoryFilter debajo del header principal */}
+      <div className="hidden md:block">
+        <CategoryFilter
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelectCategory={category => {
+            setSelectedCategory(category);
+            setCurrentPage(1);
+            setSearchTerm('');
+            setView('all');
+          }}
+          view={view}
+          onViewChange={v => {
+            setView(v);
+            setCurrentPage(1);
+            setSelectedCategory('all');
+          }}
+        />
+      </div>
     </div>
   </header>
       
