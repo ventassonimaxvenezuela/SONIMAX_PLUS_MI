@@ -520,6 +520,34 @@ const paginatedProducts = useMemo(() => {
         )}
         {/* Fin Carrusel */}
         
+        {/* Breadcrumbs: solo si hay filtro de categoría o búsqueda activa o vista distinta de 'all' */}
+      {(selectedCategory !== 'all' || searchTerm || view !== 'all') && (
+        <nav className="text-sm text-gray-600 mb-4 flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+          <span className="font-semibold text-gray-800">Inicio</span>
+          {selectedCategory !== 'all' && (
+            <>
+              <span className="mx-1">/</span>
+              <span className="font-semibold text-emerald-600">
+                {categories.find(cat => cat.id === selectedCategory)?.nombre || 'Categoría'}
+              </span>
+            </>
+          )}
+          {searchTerm && (
+            <>
+              <span className="mx-1">/</span>
+              <span className="font-semibold text-blue-600">Búsqueda: "{searchTerm}"</span>
+            </>
+          )}
+          {view !== 'all' && (
+            <>
+              <span className="mx-1">/</span>
+              <span className="font-semibold text-green-600">
+                {view === 'recentlySold' ? 'Más recientes' : view === 'bestSellers' ? 'Más buscados' : view}
+              </span>
+            </>
+          )}
+        </nav>
+      )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {paginatedProducts.map(product => (
@@ -578,20 +606,40 @@ const paginatedProducts = useMemo(() => {
           </div>
         </div>
       </main>
-      <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500 fixed bottom-0 left-0 w-full z-10">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Sistemas & Consultores</a></p>
+      {/* Footer fijo solo si no hay resultados */}
+      {filteredProducts.length === 0 && (
+        <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500 fixed bottom-0 left-0 w-full z-10">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Sistemas & Consultores</a></p>
+            </div>
           </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <p className="text-l font-bold text-white">
-              © {new Date().getFullYear()} Todos los derechos reservados.
-            </p>
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white">
+                © {new Date().getFullYear()} Todos los derechos reservados.
+              </p>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
+      {/* Footer normal en el resto de los casos */}
+      {filteredProducts.length > 0 && (
+        <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Sistemas & Consultores</a></p>
+            </div>
+          </div>
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white">
+                © {new Date().getFullYear()} Todos los derechos reservados.
+              </p>
+            </div>
+          </div>
+        </footer>
+      )}
       <Cart
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
