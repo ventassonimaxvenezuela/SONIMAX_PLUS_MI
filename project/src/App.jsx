@@ -535,7 +535,7 @@ const paginatedProducts = useMemo(() => {
           {searchTerm && (
             <>
               <span className="mx-1">/</span>
-              <span className="font-semibold text-blue-600">Búsqueda: "{searchTerm}"</span>
+              <span className="font-semibold text-red-600">Búsqueda: "{searchTerm}"</span>
             </>
           )}
           {view !== 'all' && (
