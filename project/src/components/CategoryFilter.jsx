@@ -4,7 +4,7 @@ const CategoryFilter = ({ categories, selectedCategory, onSelectCategory, onView
   const [catMenuOpen, setCatMenuOpen] = useState(false);
 
   return (
-    <nav className="mb-6 flex flex-wrap gap-2 items-center justify-between bg-stone-800 rounded-md shadow px-2 py-2">
+    <nav className="flex flex-wrap gap-2 items-center justify-between bg-stone-800 rounded-md shadow px-2 py-2">
       <div className="flex gap-2 items-center relative">
         <div
           className="relative"
@@ -42,13 +42,13 @@ const CategoryFilter = ({ categories, selectedCategory, onSelectCategory, onView
         </div>
         {/* Botones al lado del menú Productos */}
         <button
-          className={`px-4 py-2 rounded-md font-semibold whitespace-nowrap bg-stone-800 text-emerald-500 hover:bg-stone-700 ${view === 'recentlySold' ? 'underline' : ''}`}
+          className={`px-2 py-2 rounded-md font-semibold whitespace-nowrap bg-stone-800 text-emerald-500 hover:bg-stone-700 ${view === 'recentlySold' ? 'underline' : ''}`}
           onClick={() => onViewChange('recentlySold')}
         >
           Más recientes
         </button>
         <button
-          className={`px-4 py-2 rounded-md font-semibold whitespace-nowrap bg-stone-800 text-emerald-500 hover:bg-stone-700 ${view === 'bestSellers' ? 'underline' : ''}`}
+          className={`px-2 py-2 rounded-md font-semibold whitespace-nowrap bg-stone-800 text-emerald-500 hover:bg-stone-700 ${view === 'bestSellers' ? 'underline' : ''}`}
           onClick={() => onViewChange('bestSellers')}
         >
           Más buscados
