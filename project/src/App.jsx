@@ -362,8 +362,16 @@ const paginatedProducts = useMemo(() => {
       <header className="bg-stone-800 shadow-sm sticky top-0 z-40 border-b-4 border-green-500">
     <div className="max-w-7xl mx-auto px-4 py-4">
       <div className="flex items-center justify-between gap-4">
-        {/* Logo a la izquierda */}
-        <img src='/assets/images/logo.png' alt='logo' className='h-36 w-42 mr-4' />
+        {/* Logo a la izquierda, tamaño responsive */}
+        <img src='/assets/images/logo.png' alt='logo' className='h-24 w-42 md:h-36 md:w-42 mr-4' />
+        {/* Botón de usuario a la derecha SOLO en móvil */}
+        <button
+          onClick={() => setIsAuthOpen(true)}
+          className="block md:hidden flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800 ml-auto"
+        >
+          <UserCircle className="w-6 h-6" />
+          <span className="hidden sm:inline">{user ? user.email : 'Ingresar'}</span>
+        </button>
         {/* Buscador en el centro SOLO en desktop */}
         <div className="hidden md:flex flex-1 justify-center">
           <div className="relative w-full max-w-lg">
@@ -397,10 +405,10 @@ const paginatedProducts = useMemo(() => {
             )}
           </div>
         </div>
-        {/* Botón de usuario a la derecha */}
+        {/* Botón de usuario a la derecha SOLO en desktop */}
         <button
           onClick={() => setIsAuthOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+          className="hidden md:flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
         >
           <UserCircle className="w-6 h-6" />
           <span>{user ? user.email : 'Ingresar'}</span>
@@ -518,6 +526,7 @@ const paginatedProducts = useMemo(() => {
             <ProductCard
               key={product.id}
               product={product}
+              user={user}
               onOrder={handleOrder}
               onAddToCart={() => handleAddToCart(product)}
               onImageClick={() => openImageModal(product.imagenes[0]?.url)}
@@ -569,19 +578,19 @@ const paginatedProducts = useMemo(() => {
           </div>
         </div>
       </main>
-      <footer className="bg-stone-800 shadow-sm sticky top-0 z-40">
+      <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500 fixed bottom-0 left-0 w-full z-10">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Consultores y Sistemas</a></p>
+            <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Sistemas & Consultores</a></p>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-4 py-4">
-    <div className="flex items-center justify-between">
-      <p className="text-l font-bold text-white">
-        © {new Date().getFullYear()} Todos los derechos reservados.
-      </p>
-    </div>
-  </div>
+          <div className="flex items-center justify-between">
+            <p className="text-l font-bold text-white">
+              © {new Date().getFullYear()} Todos los derechos reservados.
+            </p>
+          </div>
+        </div>
       </footer>
       <Cart
         isOpen={isCartOpen}
