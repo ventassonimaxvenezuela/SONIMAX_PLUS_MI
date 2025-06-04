@@ -380,7 +380,7 @@ const paginatedProducts = useMemo(() => {
             <button
               type="button"
               onClick={() => setSearchTerm(inputValue)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-red-500 bg-gray-200 rounded-full p-2"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-green-500 bg-gray-200 rounded-full p-2"
               aria-label="Buscar"
             >
               <Search className="w-5 h-5" />
@@ -389,7 +389,7 @@ const paginatedProducts = useMemo(() => {
               <button
                 type="button"
                 onClick={() => { setInputValue(''); setSearchTerm(''); }}
-                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
+                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-green-500"
                 aria-label="Limpiar búsqueda"
               >
                 ×
@@ -436,12 +436,12 @@ const paginatedProducts = useMemo(() => {
               onKeyDown={e => {
                 if (e.key === 'Enter') setSearchTerm(inputValue);
               }}
-              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <button
               type="button"
               onClick={() => setSearchTerm(inputValue)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-red-500 bg-gray-200 rounded-full p-2"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-green-500 bg-gray-200 rounded-full p-2"
               aria-label="Buscar"
             >
               <Search className="w-5 h-5" />
@@ -450,7 +450,7 @@ const paginatedProducts = useMemo(() => {
               <button
                 type="button"
                 onClick={() => { setInputValue(''); setSearchTerm(''); }}
-                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
+                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-green-500"
                 aria-label="Limpiar búsqueda"
               >
                 ×
