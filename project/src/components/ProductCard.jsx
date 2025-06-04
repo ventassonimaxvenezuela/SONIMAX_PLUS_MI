@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Star, Clock, ShoppingCart, ShoppingBag } from 'lucide-react';
 
 
-const ProductCard = ({ product, onOrder, onAddToCart, onImageClick }) => {
+const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user }) => {
   
 
   return (
@@ -27,16 +27,17 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick }) => {
           </div>
         </div>
         <p className="text-gray-600 text-sm mb-2">{product.description}</p>
-        <p className='text-base font-semibold text-gray-700'>Precio Detal: <span className="text-lg font-bold text-gray-900">${Number(product.preciodetal).toFixed(2)}</span></p>
-        <p className='text-base font-semibold text-gray-700'>Precio Mayor: <span className="text-lg font-bold text-gray-900">${Number(product.preciomayor).toFixed(2)}</span></p>
+        {user ? (
+          <>
+            <p className='text-base font-semibold text-gray-700'>Precio Detal: <span className="text-lg font-bold text-gray-900">${Number(product.preciodetal).toFixed(2)}</span></p>
+            <p className='text-base font-semibold text-gray-700'>Precio Mayor: <span className="text-lg font-bold text-gray-900">${Number(product.preciomayor).toFixed(2)}</span></p>
+          </>
+        ) : (
+          <div className="mb-2">
+            <p className="text-gray-500 text-sm italic">Registrate para ver los precios</p>
+          </div>
+        )}
         <div className="mt-3 grid grid-cols-2 gap-2">
-          {/* <button
-            onClick={onAddToCart}
-            className="flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-200 transition-colors"
-          >
-            <ShoppingBag className="w-5 h-5" />
-            Agregar
-          </button> */}
           <button
             onClick={() => onOrder(product)}
             className="flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
