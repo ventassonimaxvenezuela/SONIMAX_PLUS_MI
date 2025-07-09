@@ -470,7 +470,7 @@ const paginatedProducts = useMemo(() => {
       {/* Fin móvil */}
       {/* Desktop: CategoryFilter debajo del header principal */}
       <div className="hidden md:block">
-        <CategoryFilter
+        <CategoryFilter className="fixed overflow-x-auto w-full bg-stone-800 rounded-md shadow px-2 py-2"
           categories={categories}
           selectedCategory={selectedCategory}
           onSelectCategory={category => {
