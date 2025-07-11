@@ -368,6 +368,7 @@ const paginatedProducts = useMemo(() => {
         <button
           onClick={() => setIsAuthOpen(true)}
           className="block md:hidden flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800 ml-auto"
+          disabled="true"
         >
           <UserCircle className="w-6 h-6" />
           <span className="hidden sm:inline">{user ? user.email : 'Ingresar'}</span>
@@ -409,6 +410,7 @@ const paginatedProducts = useMemo(() => {
         <button
           onClick={() => setIsAuthOpen(true)}
           className="hidden md:flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+          disabled="true"
         >
           <UserCircle className="w-6 h-6" />
           <span>{user ? user.email : 'Ingresar'}</span>
