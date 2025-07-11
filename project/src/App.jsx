@@ -1,4 +1,4 @@
-import React, { useState, useEffect , useMemo} from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, ShoppingBag, UserCircle } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import ProductCard from './components/ProductCard';
@@ -21,17 +21,26 @@ function App() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const [inputValue, setInputValue] = useState('');
+  const [showSearch, setShowSearch] = useState(true);
+  const lastScrollY = useRef(window.scrollY);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
-    }, 100);
-
-    return () => {
-      clearTimeout(handler);
+    const handleScroll = () => {
+      if (window.scrollY < lastScrollY.current) {
+        setShowSearch(true); // Scroll up: mostrar búsqueda
+      // } else if (window.scrollY > lastScrollY.current) {
+      //   setShowSearch(false); // Scroll down: ocultar búsqueda
+      }
+      lastScrollY.current = window.scrollY;
     };
-  }, [searchTerm]);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+
 
   useEffect(() => {
     // Check for existing session
@@ -117,8 +126,8 @@ function App() {
 
  const filteredProducts = useMemo(() => {
   // Si el usuario usa '*', separamos las palabras
-  if (debouncedSearch.includes('*')) {
-    const [startWord, ...rest] = debouncedSearch.split('*').map(w => w.trim().toLowerCase());
+  if (searchTerm.includes('*')) {
+    const [startWord, ...rest] = searchTerm.split('*').map(w => w.trim().toLowerCase());
     return products.filter(product => {
       const nombre = product.nombre.toLowerCase();
       // El nombre debe empezar por startWord y contener todas las demás palabras
@@ -129,17 +138,22 @@ function App() {
     });
   } else {
     // Búsqueda normal
-    return products.filter(product => {
-      const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
-      const matchesSearch = product.nombre.toLowerCase().includes(debouncedSearch.toLowerCase());
-      const matchesView =
-        view === 'all' ? true :
-        view === 'bestSellers' ? product.best_seller :
-        view === 'recentlySold' ? product.recently_sold : true;
-      return matchesCategory && matchesSearch && matchesView;
-    });
+  return products.filter(product => {
+    const matchesCategory = selectedCategory === 'all' || product.departamentoid === selectedCategory;
+    const matchesSearch = product.nombre.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesView =
+      view === 'all' ? true :
+      view === 'bestSellers' ? product.best_seller :
+      view === 'recentlySold' ? product.recently_sold : true;
+    return matchesCategory && matchesSearch && matchesView;
+  });
   }
-}, [products, selectedCategory, debouncedSearch, view]);
+}, [products, selectedCategory, searchTerm, view]);
+ 
+const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredProducts.slice(start, start + pageSize);
+  }, [filteredProducts, currentPage, pageSize]);
 
   const handleAddToCart = async (product) => {
     if (!user) {
@@ -188,7 +202,7 @@ function App() {
     try {
       const { error } = await supabase
         .from('carritocompras')
-        .update({ cantidad: newCantidad })
+        .update({ cantidad: newQuantity })
         .eq('user_id', user.id)
         .eq('articuloid', productId);
 
@@ -300,6 +314,41 @@ function App() {
     setSelectedImage(null);
   };
 
+  // Carrusel
+  const carouselImages = [
+    '/assets/images/carrusel1.png',
+    '/assets/images/carrusel2.png',
+    '/assets/images/carrusel3.png',
+  ];
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const carouselInterval = useRef(null);
+
+  useEffect(() => {
+    // Loop infinito automático
+    carouselInterval.current = setInterval(() => {
+      setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    }, 3500);
+    return () => clearInterval(carouselInterval.current);
+  }, []);
+
+  const handlePrev = () => {
+    setCarouselIndex(idx => (idx - 1 + carouselImages.length) % carouselImages.length);
+    clearInterval(carouselInterval.current);
+    carouselInterval.current = setInterval(() => {
+      setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    }, 3500);
+  };
+  const handleNext = () => {
+    setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    clearInterval(carouselInterval.current);
+    carouselInterval.current = setInterval(() => {
+      setCarouselIndex(idx => (idx + 1) % carouselImages.length);
+    }, 3500);
+  };
+
+  // Determinar si mostrar el carrusel
+  const showCarousel = (selectedCategory === 'all' && !searchTerm && view === 'all');
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -307,100 +356,207 @@ function App() {
       </div>
     );
   }
-
+ 
   return (
-    <div className="min-h-screen bg-stone-700">
-      <header className="bg-stone-800 shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <img src='/assets/images/logo.png' alt='logo' className='h-12 w-24' />
-            <h1 className="text-2xl font-bold text-white"><span className="hidden md:inline">Cátalogo de productos</span></h1>
-            <div className="flex items-center gap-4">
-              {/* <button
-                onClick={() => setIsCartOpen(true)}
-                className="relative p-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
-              >
-                <ShoppingBag className="w-6 h-6 text-white hover:text-gray-800 " />
-                {cartItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center hover:text-gray-800">
-                    {cartItems.length}
-                  </span>
-                )}
-              </button> */}
-              <button
-                onClick={() => setIsAuthOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
-              >
-                <UserCircle className="w-6 h-6" />
-                <span>{user ? user.email : 'Ingresar'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 py-6">
-        <div className="mb-6">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+    <div className="min-h-screen bg-gray-100">
+      <header className="bg-stone-800 shadow-sm sticky top-0 z-40 border-b-4 border-green-500">
+    <div className="max-w-7xl mx-auto px-4 py-4">
+      <div className="flex items-center justify-between gap-4">
+        {/* Logo a la izquierda, tamaño responsive */}
+        <img src='/assets/images/logo.png' alt='logo' className='h-24 w-42 md:h-36 md:w-42 mr-4' />
+        {/* Botón de usuario a la derecha SOLO en móvil */}
+        <button
+          onClick={() => setIsAuthOpen(true)}
+          className="block md:hidden flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800 ml-auto"
+          disabled="true"
+        >
+          <UserCircle className="w-6 h-6" />
+          <span className="hidden sm:inline">{user ? user.email : 'Ingresar'}</span>
+        </button>
+        {/* Buscador en el centro SOLO en desktop */}
+        <div className="hidden md:flex flex-1 justify-center">
+          <div className="relative w-full max-w-lg">
             <input
               type="text"
               placeholder="Buscar productos..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') setSearchTerm(inputValue);
+              }}
+              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
             />
-            {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm(inputValue)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-green-500 bg-gray-200 rounded-full p-2"
+              aria-label="Buscar"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            {inputValue && (
               <button
                 type="button"
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-500"
+                onClick={() => { setInputValue(''); setSearchTerm(''); }}
+                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-green-500"
                 aria-label="Limpiar búsqueda"
               >
                 ×
               </button>
-  )}
+            )}
           </div>
         </div>
-
-        <div className="flex gap-4 mb-6 overflow-x-auto pb-2">
-          <button
-            onClick={() => {setView('all'); setSelectedCategory('all')}}
-            className={`px-4 py-2 rounded-md ${
-              view === 'all' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-            } font-semibold`}
-          >
-            Todos
-          </button>
-          <button
-            onClick={() => setView('bestSellers')}
-            className={`px-4 py-2 rounded-md ${
-              view === 'bestSellers' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-            } font-semibold`}
-          >
-            10 Más Vendidos
-          </button>
-          <button
-            onClick={() => setView('recentlySold')}
-            className={`px-4 py-2 rounded-md ${
-              view === 'recentlySold' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-            } font-semibold`}
-          >
-            Últimas Novedades
-          </button>
+        {/* Botón de usuario a la derecha SOLO en desktop */}
+        <button
+          onClick={() => setIsAuthOpen(true)}
+          className="hidden md:flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+          disabled="true"
+        >
+          <UserCircle className="w-6 h-6" />
+          <span>{user ? user.email : 'Ingresar'}</span>
+        </button>
+      </div>
+      {/* Buscador y menú hamburguesa en móvil */}
+      <div className="block md:hidden mt-3">
+        <div className="flex items-center w-full max-w-lg mx-auto gap-2">
+          {/* CategoryFilter hamburguesa a la izquierda */}
+          <CategoryFilter
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={category => {
+              setSelectedCategory(category);
+              setCurrentPage(1);
+              setSearchTerm('');
+              setView('all');
+            }}
+            view={view}
+            onViewChange={v => {
+              setView(v);
+              setCurrentPage(1);
+              setSelectedCategory('all');
+            }}
+          />
+          {/* Buscador */}
+          <div className="relative flex-1">
+            <input
+              type="text"
+              placeholder="Buscar productos..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') setSearchTerm(inputValue);
+              }}
+              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            />
+            <button
+              type="button"
+              onClick={() => setSearchTerm(inputValue)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-green-500 bg-gray-200 rounded-full p-2"
+              aria-label="Buscar"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            {inputValue && (
+              <button
+                type="button"
+                onClick={() => { setInputValue(''); setSearchTerm(''); }}
+                className="absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-green-500"
+                aria-label="Limpiar búsqueda"
+              >
+                ×
+              </button>
+            )}
+          </div>
         </div>
-
-        <CategoryFilter
+      </div>
+      {/* Fin móvil */}
+      {/* Desktop: CategoryFilter debajo del header principal */}
+      <div className="hidden md:block">
+        <CategoryFilter className="fixed overflow-x-auto w-full bg-stone-800 rounded-md shadow px-2 py-2"
           categories={categories}
           selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
+          onSelectCategory={category => {
+            setSelectedCategory(category);
+            setCurrentPage(1);
+            setSearchTerm('');
+            setView('all');
+          }}
+          view={view}
+          onViewChange={v => {
+            setView(v);
+            setCurrentPage(1);
+            setSelectedCategory('all');
+          }}
         />
+      </div>
+    </div>
+  </header>
+      
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        {/* Carrusel de imágenes solo si showCarousel es true */}
+        {showCarousel && (
+          <div className="mb-6 w-full bg-gray-400 rounded-lg overflow-hidden flex items-center justify-center relative" style={{ minHeight: '200px' }}>
+            <button
+              onClick={handlePrev}
+              aria-label="Anterior"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
+              style={{ backdropFilter: 'blur(2px)' }}
+            >
+              &#60;
+            </button>
+            <img
+              src={carouselImages[carouselIndex]}
+              alt={`Carrusel ${carouselIndex + 1}`}
+              className="w-full max-w-md object-cover snap-center transition-all duration-700"
+              style={{ minWidth: '100%' }}
+            />
+            <button
+              onClick={handleNext}
+              aria-label="Siguiente"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-transparent text-white text-3xl px-3 py-1 rounded-full hover:bg-white/20 transition"
+              style={{ backdropFilter: 'blur(2px)' }}
+            >
+              &#62;
+            </button>
+          </div>
+        )}
+        {/* Fin Carrusel */}
+        
+        {/* Breadcrumbs: solo si hay filtro de categoría o búsqueda activa o vista distinta de 'all' */}
+      {(selectedCategory !== 'all' || searchTerm || view !== 'all') && (
+        <nav className="text-sm text-gray-600 mb-4 flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+          <span className="font-semibold text-gray-800">Inicio</span>
+          {selectedCategory !== 'all' && (
+            <>
+              <span className="mx-1">/</span>
+              <span className="font-semibold text-emerald-600">
+                {categories.find(cat => cat.id === selectedCategory)?.nombre || 'Categoría'}
+              </span>
+            </>
+          )}
+          {searchTerm && (
+            <>
+              <span className="mx-1">/</span>
+              <span className="font-semibold text-red-600">Búsqueda: "{searchTerm}"</span>
+            </>
+          )}
+          {view !== 'all' && (
+            <>
+              <span className="mx-1">/</span>
+              <span className="font-semibold text-green-600">
+                {view === 'recentlySold' ? 'Más recientes' : view === 'bestSellers' ? 'Más buscados' : view}
+              </span>
+            </>
+          )}
+        </nav>
+      )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredProducts.map(product => (
+          {paginatedProducts.map(product => (
             <ProductCard
               key={product.id}
               product={product}
+              user={user}
               onOrder={handleOrder}
               onAddToCart={() => handleAddToCart(product)}
               onImageClick={() => openImageModal(product.imagenes[0]?.url)}
@@ -413,21 +569,79 @@ function App() {
             <p className="text-gray-500">No se encontraron productos que coincidan con tu búsqueda.</p>
           </div>
         )}
-      </main>
-      <footer className="bg-stone-800 shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Consultores y Sistemas</a></p>
+
+        <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-2 py-4">
+          <div>
+            <label className="mr-2 text-white">Productos por página:</label>
+            <select
+              value={pageSize}
+              onChange={e => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
+              className="rounded px-2 py-1"
+            >
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+              <option value={200}>200</option>
+            </select>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() =>{
+                setCurrentPage(p => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+              disabled={currentPage === 1}
+              className="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Anterior
+            </button>
+            <span className="text-white">{currentPage} / {Math.ceil(filteredProducts.length / pageSize)}</span>
+            <button
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+                setCurrentPage(p => Math.min(Math.ceil(filteredProducts.length / pageSize), p + 1));
+              }}
+              disabled={currentPage === Math.ceil(filteredProducts.length / pageSize)}
+              className="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Siguiente
+            </button>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 py-4">
-    <div className="flex items-center justify-between">
-      <p className="text-l font-bold text-white">
-        © {new Date().getFullYear()} Todos los derechos reservados.
-      </p>
-    </div>
-  </div>
-      </footer>
+      </main>
+      {/* Footer fijo solo si no hay resultados */}
+      {filteredProducts.length === 0 && (
+        <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500 fixed bottom-0 left-0 w-full z-10">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Sistemas & Consultores</a></p>
+            </div>
+          </div>
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white">
+                © {new Date().getFullYear()} Todos los derechos reservados.
+              </p>
+            </div>
+          </div>
+        </footer>
+      )}
+      {/* Footer normal en el resto de los casos */}
+      {filteredProducts.length > 0 && (
+        <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white"><span className='text-gray-400'>Desarrollado por:</span> <a href='mailto:vassitemasconsultores@gmail.com'>VAS Sistemas & Consultores</a></p>
+            </div>
+          </div>
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-l font-bold text-white">
+                © {new Date().getFullYear()} Todos los derechos reservados.
+              </p>
+            </div>
+          </div>
+        </footer>
+      )}
       <Cart
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
