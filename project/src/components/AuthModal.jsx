@@ -3,11 +3,13 @@ import { X, User, Mail, Lock } from 'lucide-react';
 
 const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
   const [isLoginMode, setIsLoginMode] = useState(true);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: ''
-  });
+  const [rif, setRif] = useState('');
+  const [razonSocial, setRazonSocial] = useState('');
+  const [email, setEmail] = useState('');
+  const [telefono, setTelefono] = useState('');
+  const [direccion, setDireccion] = useState('');
+  const [ciudad, setCiudad] = useState('');
+  const [password, setPassword] = useState('');
 
   if (!isOpen) return null;
 
@@ -16,7 +18,7 @@ const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
     if (isLoginMode) {
       onLogin(formData);
     } else {
-      onRegister(formData);
+  onRegister({ rif, razonSocial, email, telefono, direccion, ciudad, password });
     }
   };
 
@@ -46,53 +48,148 @@ const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLoginMode && (
             <div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  RIF/Cédula
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={rif}
+                    onChange={(e) => setRif(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    placeholder="RIF/Cédula"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Razón Social</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={rif}
+                      onChange={(e) => setRif(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      placeholder="RIF/Cédula"
+                      required
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Razón Social</label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              value={razonSocial}
+                              onChange={(e) => setRazonSocial(e.target.value)}
+                              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              placeholder="Razón Social"
+                              required
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              value={telefono}
+                              onChange={(e) => setTelefono(e.target.value)}
+                              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              placeholder="Teléfono"
+                              required
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              value={direccion}
+                              onChange={(e) => setDireccion(e.target.value)}
+                              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              placeholder="Dirección"
+                              required
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              value={ciudad}
+                              onChange={(e) => setCiudad(e.target.value)}
+                              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              placeholder="Ciudad"
+                              required
+                            />
+                          </div>
+                        </div>
+                      
+                             
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Ciudad
+                          </label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              value={ciudad}
+                              onChange={(e) => setCiudad(e.target.value)}
+                              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              placeholder="Ciudad"
+                              required
+                            />
+                          </div>
+                        </div>
+                    
+              </div>
+            </div>
+            <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nombre
+                Dirección
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
+                  value={direccion}
+                  onChange={(e) => setDireccion(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Tu nombre completo"
-                  required={!isLoginMode}
+                  placeholder="Dirección"
+                  required
                 />
               </div>
             </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Correo Electrónico
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                placeholder="tu@email.com"
-                required
-              />
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Ciudad
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={ciudad}
+                  onChange={(e) => setCiudad(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Ciudad"
+                  required
+                />
+              </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Contraseña
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="password"
                 name="password"
-                value={formData.password}
-                onChange={handleChange}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 placeholder="••••••••"
                 required
