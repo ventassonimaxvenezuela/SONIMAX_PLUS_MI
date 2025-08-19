@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, ShoppingBag, UserCircle } from 'lucide-react';
-import { supabase } from './lib/supabase';
 import ProductCard from './components/ProductCard';
 import CategoryFilter from './components/CategoryFilter';
 import Cart from './components/Cart';
