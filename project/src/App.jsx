@@ -6,6 +6,7 @@ import Cart from './components/Cart';
 import AuthModal from './components/AuthModal';
 import ImageModal from './components/ImageModal';
 import { supabase } from './lib/supabase';
+import UsuariosAdmin from './components/UsuariosAdmin';
 
 
 function App() {
@@ -26,6 +27,9 @@ function App() {
   const [inputValue, setInputValue] = useState('');
   const [showSearch, setShowSearch] = useState(true);
   const lastScrollY = useRef(window.scrollY);
+
+  // Estado para el tipo de usuario
+  const [userType, setUserType] = useState(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -65,6 +69,23 @@ function App() {
     if (user) {
       fetchCartItems();
     }
+  }, [user]);
+
+  useEffect(() => {
+    const fetchUserType = async () => {
+      if (user) {
+        const { data, error } = await supabase
+          .from('usuarios')
+          .select('tipo_usuario')
+          .eq('auth_user_id', user.id)
+          .single();
+        if (!error && data) setUserType(data.tipo_usuario);
+        else setUserType(null);
+      } else {
+        setUserType(null);
+      }
+    };
+    fetchUserType();
   }, [user]);
 
   const fetchProducts = async () => {
@@ -362,6 +383,15 @@ const paginatedProducts = useMemo(() => {
       <header className="bg-stone-800 shadow-sm sticky top-0 z-40 border-b-4 border-green-500">
     <div className="max-w-7xl mx-auto px-4 py-4">
       <div className="flex items-center justify-between gap-4">
+        {/* Link a UsuariosAdmin solo para usuarios tipo master */}
+        {user && userType === 'master' && (
+          <button
+            onClick={() => setView('usuariosAdmin')}
+            className="ml-2 px-4 py-2 bg-emerald-700 text-white rounded hover:bg-emerald-800"
+          >
+            Usuarios
+          </button>
+        )}
         {/* Logo a la izquierda, tamaño responsive */}
         <img src='/assets/images/logo.png' alt='logo' className='h-24 w-42 md:h-36 md:w-42 mr-4' />
         {/* Botón de usuario a la derecha SOLO en móvil */}
@@ -490,7 +520,19 @@ const paginatedProducts = useMemo(() => {
     </div>
   </header>
       
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      {/* Mostrar UsuariosAdmin si la vista es usuariosAdmin y el usuario es master */}
+      {view === 'usuariosAdmin' && userType === 'master' ? (
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <UsuariosAdmin />
+          <button
+            className="mt-4 px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-600"
+            onClick={() => setView('all')}
+          >
+            Volver al catálogo
+          </button>
+        </div>
+      ) : (
+        <main className="max-w-7xl mx-auto px-4 py-6">
         {/* Carrusel de imágenes solo si showCarousel es true */}
         {showCarousel && (
           <div className="mb-6 w-full bg-gray-400 rounded-lg overflow-hidden flex items-center justify-center relative" style={{ minHeight: '200px' }}>
@@ -606,8 +648,9 @@ const paginatedProducts = useMemo(() => {
           </div>
         </div>
       </main>
+      )}
       {/* Footer fijo solo si no hay resultados */}
-      {filteredProducts.length === 0 && (
+      {view !== 'usuariosAdmin' && filteredProducts.length === 0 && (
         <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500 fixed bottom-0 left-0 w-full z-10">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
@@ -624,7 +667,7 @@ const paginatedProducts = useMemo(() => {
         </footer>
       )}
       {/* Footer normal en el resto de los casos */}
-      {filteredProducts.length > 0 && (
+      {view !== 'usuariosAdmin' && filteredProducts.length > 0 && (
         <footer className="bg-stone-800 shadow-sm border-t-4 border-green-500">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
