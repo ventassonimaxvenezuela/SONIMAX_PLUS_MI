@@ -600,6 +600,7 @@ const paginatedProducts = useMemo(() => {
               onOrder={handleOrder}
               onAddToCart={() => handleAddToCart(product)}
               onImageClick={() => openImageModal(product.imagenes[0]?.url)}
+              userType={userType}
             />
           ))}
         </div>
