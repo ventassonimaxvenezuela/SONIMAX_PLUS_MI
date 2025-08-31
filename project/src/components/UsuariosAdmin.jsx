@@ -66,6 +66,19 @@ const UsuariosAdmin = () => {
     setLoading(false);
   }
 
+  async function handleDelete(id) {
+    if (!window.confirm('¿Seguro que deseas eliminar este usuario?')) return;
+    setLoading(true);
+    setError('');
+    const { error } = await supabase
+      .from('usuarios')
+      .delete()
+      .eq('id', id);
+    if (error) setError(error.message);
+    await fetchUsuarios();
+    setLoading(false);
+  }
+
   return (
     <div className="p-4">
       <h2 className="text-2xl font-bold mb-4">Usuarios Registrados</h2>
@@ -154,7 +167,8 @@ const UsuariosAdmin = () => {
                       </td>
                       <td className="border px-2 py-1">
                         <button onClick={handleSave} className="bg-green-600 text-white px-2 py-1 rounded mr-1">Guardar</button>
-                        <button onClick={handleCancel} className="bg-gray-400 text-white px-2 py-1 rounded">Cancelar</button>
+                        <button onClick={handleCancel} className="bg-gray-400 text-white px-2 py-1 rounded mr-1">Cancelar</button>
+                        <button onClick={() => handleDelete(u.id)} className="bg-red-600 text-white px-2 py-1 rounded">Eliminar</button>
                       </td>
                     </>
                   ) : (
@@ -167,7 +181,8 @@ const UsuariosAdmin = () => {
                       <td className="border px-2 py-1">{u.ciudad}</td>
                       <td className="border px-2 py-1 capitalize">{u.tipo_usuario}</td>
                       <td className="border px-2 py-1">
-                        <button onClick={() => handleEdit(u)} className="bg-blue-600 text-white px-2 py-1 rounded">Editar</button>
+                        <button onClick={() => handleEdit(u)} className="bg-blue-600 text-white px-2 py-1 rounded mr-1">Editar</button>
+                        <button onClick={() => handleDelete(u.id)} className="bg-red-600 text-white px-2 py-1 rounded">Eliminar</button>
                       </td>
                     </>
                   )}
