@@ -70,11 +70,29 @@ const UsuariosAdmin = () => {
     if (!window.confirm('¿Seguro que deseas eliminar este usuario?')) return;
     setLoading(true);
     setError('');
-    const { error } = await supabase
+    // Buscar el auth_user_id antes de borrar
+    const { data: userRow, error: fetchError } = await supabase
+      .from('usuarios')
+      .select('auth_user_id')
+      .eq('id', id)
+      .single();
+    if (fetchError) {
+      setError(fetchError.message);
+      setLoading(false);
+      return;
+    }
+    // Borrar usuario de tabla usuarios
+    const { error: deleteError } = await supabase
       .from('usuarios')
       .delete()
       .eq('id', id);
-    if (error) setError(error.message);
+    if (deleteError) setError(deleteError.message);
+    // Borrar credenciales de autenticación si existe auth_user_id
+    if (userRow && userRow.auth_user_id) {
+      // Llama a la función RPC de Supabase para borrar el usuario de auth.users
+      const { error: authError } = await supabase.rpc('delete_user', { uid: userRow.auth_user_id });
+      if (authError) setError(authError.message);
+    }
     await fetchUsuarios();
     setLoading(false);
   }
