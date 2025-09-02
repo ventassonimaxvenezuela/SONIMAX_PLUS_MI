@@ -1,6 +1,14 @@
+
 import React, { useState } from 'react';
 import { X, User, Mail, Lock } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+
+// Función de retardo (sleep)
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
 
 const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
   const [formData, setFormData] = useState({
@@ -64,6 +72,26 @@ const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
   
           if (error) throw error;
           onRegister({ ...formData, rif, razonSocial, telefono, direccion, ciudad });
+          // Retardo de 1 segundo antes de buscar el usuario, para esperar a que se cree.
+          await sleep(1000);
+          const { data: updateuser, error: fetchError } = await supabase.rpc('select_user', { emailtofind: formData.email });
+          console.log('ya busco');
+          if (fetchError) {
+            setError(fetchError.message);
+          } else if (Array.isArray(updateuser) && updateuser.length > 0) {
+            const userId = updateuser[0].id;
+             const { error: updateErrorMessage } = await supabase
+              .from('usuarios')
+              .update({
+                auth_user_id: userId
+              })
+              .eq('email', formData.email);
+
+            if (updateErrorMessage){ setError(updateErrorMessage)} else {alert('Usuario registrado correctamente')};
+            return { success: true };
+          } else {
+            console.log('Usuario no encontrado');
+          }
         }
   
       } catch (error) {
