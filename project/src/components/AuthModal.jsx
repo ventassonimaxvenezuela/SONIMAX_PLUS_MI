@@ -10,7 +10,7 @@ function sleep(ms) {
 
 
 
-const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
+const AuthModal = ({ isOpen, onClose, onLogin, onRegister, openRegisterPage }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -166,12 +166,12 @@ const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
                 Dirección
               </label>
               <div className="relative">
-                <input
-                  type="text"
+                <textarea
                   value={direccion}
                   onChange={(e) => setDireccion(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Dirección"
+                  rows={2}
+                  className="w-full pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                  placeholder="Dirección (línea 1\nlínea 2)"
                   required
                 />
               </div>
@@ -306,7 +306,14 @@ const AuthModal = ({ isOpen, onClose, onLogin, onRegister }) => {
 
         <div className="mt-4 text-center">
           <button
-            onClick={() => setIsLoginMode(!isLoginMode)}
+            onClick={() => {
+              if (isLoginMode) {
+                // Abrir la página de registro en lugar del modal
+                if (openRegisterPage) openRegisterPage();
+              } else {
+                setIsLoginMode(!isLoginMode);
+              }
+            }}
             className="text-sm text-emerald-600 hover:text-emerald-700"
           >
             {isLoginMode
