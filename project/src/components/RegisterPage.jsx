@@ -18,12 +18,21 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState(null);
   const [password, setPassword] = useState('');
+  const [passwordError, setPasswordError] = useState(null);
+  const [passwordStrength, setPasswordStrength] = useState(0);
+  const [passwordStrengthLabel, setPasswordStrengthLabel] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [confirmPasswordError, setConfirmPasswordError] = useState(null);
   const [error, setError] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    if (!validatePassword(password)) {
+      setError('La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.');
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError('Las contraseñas no coinciden');
       return;
@@ -168,6 +177,49 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
     setTelefonoError(validatePhone(v) ? null : 'Formato teléfono inválido');
   };
 
+  // Validación contraseña: min 8, al menos una mayúscula, un número y un carácter especial
+  function validatePassword(pw) {
+    if (!pw) return false;
+    if (pw.length < 8) return false;
+    // ahora exige mayúscula, minúscula, número y carácter especial
+    const re = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+    return re.test(pw);
+  }
+
+  const handlePasswordChange = (e) => {
+    const v = e.target.value;
+    setPassword(v);
+    if (v === '') {
+      setPasswordError(null);
+      return;
+    }
+    setPasswordError(validatePassword(v) ? null : 'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.');
+    const strength = getPasswordStrength(v);
+    setPasswordStrength(strength.score);
+    setPasswordStrengthLabel(strength.label);
+    // actualizar indicador de coincidencia con confirmPassword
+    if (confirmPassword !== '') {
+      setConfirmPasswordError(confirmPassword === v ? null : 'Las contraseñas no coinciden');
+    }
+  };
+
+  // Calcula fuerza de contraseña: devuelve score 0..4 y etiqueta
+  function getPasswordStrength(pw) {
+    let score = 0;
+    if (!pw) return { score: 0, label: '' };
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[a-z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    // normalize to 0..4
+    if (score <= 1) return { score: 1, label: 'Muy débil' };
+    if (score === 2) return { score: 2, label: 'Débil' };
+    if (score === 3) return { score: 3, label: 'Media' };
+    if (score === 4) return { score: 4, label: 'Fuerte' };
+    return { score: 4, label: 'Muy fuerte' };
+  }
+
   // Validación de email simple: local@domain.tld con al menos un punto en el dominio
   function validateEmail(value) {
     if (!value) return false;
@@ -196,55 +248,66 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
 
         {error && <div className="mb-4 text-red-600">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">RIF/Cédula</label>
-            <input value={rif} onChange={handleRifChange} className="w-full border px-3 py-2 rounded" maxLength={20} minLength={5} placeholder="RIF/Cédula" required />
-            {rifError && <p className="text-sm text-red-600 mt-1">{rifError}</p>}
+            <input value={rif} onChange={handleRifChange} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" maxLength={20} minLength={5} placeholder="RIF/Cédula" required />
+            {rifError && <p className="text-sm text-red-600 mt-1 ">{rifError}</p>}
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Razón Social</label>
-            <input value={razonSocial} onChange={e => setRazonSocial(e.target.value)} className="w-full border px-3 py-2 rounded" maxLength={200} minLength={3} required />
+            <input value={razonSocial} onChange={e => setRazonSocial(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" maxLength={200} minLength={3} 
+            placeholder='Nombre o Razon Social' required />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
-            <input value={telefono} onChange={handleTelefonoChange} className="w-full border px-3 py-2 rounded" maxLength={16} placeholder="Teléfono" required />
+            <input value={telefono} onChange={handleTelefonoChange} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" maxLength={16} placeholder="Teléfono" required />
             {telefonoError && <p className="text-sm text-red-600 mt-1">{telefonoError}</p>}
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
-            <textarea value={direccion} onChange={e => setDireccion(e.target.value)} rows={2} className="w-full border px-3 py-2 rounded resize-none" placeholder="Dirección (línea 1\nlínea 2)" minLength={5} maxLength={250} required />
+            <textarea value={direccion} onChange={e => setDireccion(e.target.value)} rows={2} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Dirección completa" minLength={5} maxLength={250} required />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
-            <input value={ciudad} onChange={e => setCiudad(e.target.value)} className="w-full border px-3 py-2 rounded" required />
+            <input value={ciudad} onChange={e => setCiudad(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder='Ciudad' required />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Nombre Usuario</label>
-            <input value={name} onChange={e => setName(e.target.value)} className="w-full border px-3 py-2 rounded" required />
+            <input value={name} onChange={e => setName(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder='Nombre de Usuario' required />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
-            <input type="email" value={email} onChange={handleEmailChange} className="w-full border px-3 py-2 rounded" maxLength={254} required />
+            <input type="email" value={email} onChange={handleEmailChange} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" maxLength={254} placeholder='Correo Electrónico' required />
             {emailError && <p className="text-sm text-red-600 mt-1">{emailError}</p>}
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full border px-3 py-2 rounded" required />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+              <input type="password" value={password} onChange={handlePasswordChange} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder='Contraseña' required />
+              {passwordError && <p className="text-sm text-red-600 mt-1">{passwordError}</p>}
+              <div className="mt-2">
+                <div className="w-full bg-gray-200 h-2 rounded overflow-hidden">
+                  <div className={`h-2 rounded ${passwordStrength >= 3 ? 'bg-emerald-500' : passwordStrength === 2 ? 'bg-yellow-400' : 'bg-red-500'}`} style={{ width: `${(passwordStrength / 4) * 100}%` }} />
+                </div>
+                {passwordStrengthLabel && <p className="text-sm mt-1">{passwordStrengthLabel}</p>}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Repetir Contraseña</label>
+              <input type="password" value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); setConfirmPasswordError(e.target.value === password ? null : 'Las contraseñas no coinciden'); }} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder='Repetir Contraseña' required />
+              {confirmPasswordError && <p className="text-sm text-red-600 mt-1">{confirmPasswordError}</p>}
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Repetir Contraseña</label>
-            <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="w-full border px-3 py-2 rounded" required />
-          </div>
-
-          <div className="md:col-span-2">
             <button type="submit" className="w-full bg-emerald-600 text-white py-2 rounded hover:bg-emerald-700">Registrarse</button>
           </div>
         </form>
