@@ -7,6 +7,7 @@ import AuthModal from './components/AuthModal';
 import ImageModal from './components/ImageModal';
 import { supabase } from './lib/supabase';
 import UsuariosAdmin from './components/UsuariosAdmin';
+import RegisterPage from './components/RegisterPage';
 
 
 function App() {
@@ -520,8 +521,14 @@ const paginatedProducts = useMemo(() => {
     </div>
   </header>
       
-      {/* Mostrar UsuariosAdmin si la vista es usuariosAdmin y el usuario es master */}
-      {view === 'usuariosAdmin' && userType === 'master' ? (
+      {/* Vistas: registro, admin o catálogo */}
+      {view === 'register' ? (
+        <RegisterPage
+          onCancel={() => setView('all')}
+          onRegistered={() => setView('all')}
+          onRegister={handleRegister}
+        />
+      ) : view === 'usuariosAdmin' && userType === 'master' ? (
         <div className="max-w-7xl mx-auto px-4 py-6">
           <UsuariosAdmin />
           <button
@@ -698,6 +705,7 @@ const paginatedProducts = useMemo(() => {
         onClose={() => setIsAuthOpen(false)}
         onLogin={handleLogin}
         onRegister={handleRegister}
+  openRegisterPage={() => { setIsAuthOpen(false); setView('register'); }}
       />
 
       <ImageModal
