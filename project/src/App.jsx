@@ -128,7 +128,7 @@ function App() {
   const fetchCartItems = async () => {
     try {
       const { data, error } = await supabase
-        .from('carritocomparas')
+        .from('carritocompras')
         .select(`
           cantidad,
           articulos (*)
