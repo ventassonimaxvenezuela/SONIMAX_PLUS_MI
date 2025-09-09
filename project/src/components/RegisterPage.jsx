@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import ciudadesData from '../ciudades.json';
 
 // Retardo auxiliar
 function sleep(ms) {
@@ -238,6 +239,20 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
     setEmailError(validateEmail(v) ? null : 'Dirección de correo inválida');
   };
 
+  // Prepare city list from JSON (defensive parsing)
+  const cityList = (() => {
+    try {
+      const arr = ciudadesData?.array;
+      if (!arr || !Array.isArray(arr)) return [];
+      const first = arr[0];
+      if (!Array.isArray(first)) return [];
+      // remove empty strings and duplicates
+      return Array.from(new Set(first.filter(Boolean)));
+    } catch (err) {
+      return [];
+    }
+  })();
+
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-lg p-6 w-full max-w-2xl">
@@ -273,7 +288,12 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
-            <input value={ciudad} onChange={e => setCiudad(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder='Ciudad' required />
+            <input list="ciudades-list" value={ciudad} onChange={e => setCiudad(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder='Ciudad' required />
+            <datalist id="ciudades-list">
+              {cityList.map(c => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
           </div>
 
           <div>
