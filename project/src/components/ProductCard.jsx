@@ -30,7 +30,7 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userTy
         {user ? (
           <>
             <p className='text-base font-semibold text-gray-700'>Precio Detal: <span className="text-lg font-bold text-gray-900">${Number(product.preciodetal).toFixed(2)}</span></p>
-            {(userType === 'master' || userType === 'mayor') && (
+            {(userType === 'master' || userType === 'mayorista') && (
               <p className='text-base font-semibold text-gray-700'>Precio Mayor: <span className="text-lg font-bold text-gray-900">${Number(product.preciomayor).toFixed(2)}</span></p>
             )}
             {userType === 'master' && (
@@ -43,13 +43,14 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userTy
           </div>
         )}
         <div className="mt-3 grid grid-cols-2 gap-2">
+          {userType !== 'master' && (
           <button
             onClick={() => onOrder(product)}
             className="flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
           >
             <ShoppingCart className="w-5 h-5" />
             Comprar
-          </button>
+          </button>)}
         </div>
       </div>
       
