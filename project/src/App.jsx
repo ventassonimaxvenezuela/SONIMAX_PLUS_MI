@@ -384,25 +384,9 @@ const paginatedProducts = useMemo(() => {
       <header className="bg-stone-800 shadow-sm sticky top-0 z-40 border-b-4 border-green-500">
     <div className="max-w-7xl mx-auto px-4 py-4">
       <div className="flex items-center justify-between gap-4">
-        {/* Link a UsuariosAdmin solo para usuarios tipo master */}
-        {user && userType === 'master' && (
-          <button
-            onClick={() => setView('usuariosAdmin')}
-            className="ml-2 px-4 py-2 bg-emerald-700 text-white rounded hover:bg-emerald-800"
-          >
-            Usuarios
-          </button>
-        )}
         {/* Logo a la izquierda, tamaño responsive */}
         <img src='/assets/images/logo.png' alt='logo' className='h-24 w-42 md:h-36 md:w-42 mr-4' />
-        {/* Botón de usuario a la derecha SOLO en móvil */}
-        <button
-          onClick={() => setIsAuthOpen(true)}
-          className="block md:hidden flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800 ml-auto"
-        >
-          <UserCircle className="w-6 h-6" />
-          <span className="hidden sm:inline">{user ? user.email : 'Ingresar'}</span>
-        </button>
+        
         {/* Buscador en el centro SOLO en desktop */}
         <div className="hidden md:flex flex-1 justify-center">
           <div className="relative w-full max-w-lg">
@@ -436,15 +420,32 @@ const paginatedProducts = useMemo(() => {
             )}
           </div>
         </div>
-        {/* Botón de usuario a la derecha SOLO en desktop */}
+        
+        {/* Espacio vacío para empujar el logo a la izquierda y el buscador al centro */}
+        <div className="w-24 md:w-42"></div>
+      </div>
+
+      {/* Toolbar secundario debajo del logo */}
+      <div className="flex items-center justify-end gap-4 mt-2">
+        {/* Link a UsuariosAdmin solo para usuarios tipo master */}
+        {user && userType === 'master' && (
+          <button
+            onClick={() => setView('usuariosAdmin')}
+            className="px-4 py-2 bg-emerald-700 text-white rounded hover:bg-emerald-800 text-sm"
+          >
+            Usuarios
+          </button>
+        )}
+        {/* Botón de usuario unificado */}
         <button
           onClick={() => setIsAuthOpen(true)}
-          className="hidden md:flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+          className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
         >
           <UserCircle className="w-6 h-6" />
           <span>{user ? user.email : 'Ingresar'}</span>
         </button>
       </div>
+
       {/* Buscador y menú hamburguesa en móvil */}
       <div className="block md:hidden mt-3">
         <div className="flex items-center w-full max-w-lg mx-auto gap-2">
