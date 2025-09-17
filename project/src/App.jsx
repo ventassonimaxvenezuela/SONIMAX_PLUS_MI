@@ -8,6 +8,7 @@ import ImageModal from './components/ImageModal';
 import { supabase } from './lib/supabase';
 import UsuariosAdmin from './components/UsuariosAdmin';
 import RegisterPage from './components/RegisterPage';
+import ProfileEditor from './components/ProfileEditor';
 
 
 function App() {
@@ -29,9 +30,24 @@ function App() {
   const [showSearch, setShowSearch] = useState(true);
   const lastScrollY = useRef(window.scrollY);
 
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
+
   // Estado para el tipo de usuario
   const [userType, setUserType] = useState(null);
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+  
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY < lastScrollY.current) {
@@ -436,14 +452,50 @@ const paginatedProducts = useMemo(() => {
             Usuarios
           </button>
         )}
-        {/* Botón de usuario unificado */}
-        <button
-          onClick={() => setIsAuthOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
-        >
-          <UserCircle className="w-6 h-6" />
-          <span>{user ? user.email : 'Ingresar'}</span>
-        </button>
+        {/* Botón de usuario y menú desplegable */}
+        <div className="relative" ref={profileMenuRef}>
+          {user ? (
+            <button
+              onClick={() => setIsProfileMenuOpen(prev => !prev)}
+              className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+            >
+              <UserCircle className="w-6 h-6" />
+              <span>{user.email}</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setIsAuthOpen(true)}
+              className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+            >
+              <UserCircle className="w-6 h-6" />
+              <span>Ingresar</span>
+            </button>
+          )}
+
+          {isProfileMenuOpen && user && (
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 text-gray-800">
+              <button
+                onClick={() => {
+                  setView('profile');
+                  setIsProfileMenuOpen(false);
+                }}
+                className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+              >
+                Mi Perfil
+              </button>
+              <button
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  setIsProfileMenuOpen(false);
+                  setView('all');
+                }}
+                className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+              >
+                Cerrar Sesión
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Buscador y menú hamburguesa en móvil */}
@@ -522,12 +574,18 @@ const paginatedProducts = useMemo(() => {
     </div>
   </header>
       
-      {/* Vistas: registro, admin o catálogo */}
+      {/* Vistas: registro, admin, perfil o catálogo */}
       {view === 'register' ? (
         <RegisterPage
           onCancel={() => setView('all')}
           onRegistered={() => setView('all')}
           onRegister={handleRegister}
+        />
+      ) : view === 'profile' ? (
+        <ProfileEditor 
+          user={user}
+          onCancel={() => setView('all')}
+          onSave={() => setView('all')}
         />
       ) : view === 'usuariosAdmin' && userType === 'master' ? (
         <div className="max-w-7xl mx-auto px-4 py-6">
