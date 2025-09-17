@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import ciudadesData from '../ciudades.json';
+import { validateRif as validateRifUtil } from '../lib/validaciones';
 
 // Retardo auxiliar
 function sleep(ms) {
@@ -39,7 +40,7 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
       return;
     }
 
-    if (!validateRif(rif)) {
+    if (!validateRifUtil(rif)) {
       setError('RIF inválido. Formato aceptado: opcional J/C/V/G/E seguido opcionalmente de "-" y números, o solo números. Máx 20 caracteres.');
       return;
     }
@@ -110,13 +111,7 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
     }
   };
 
-  // Valida RIF: opcional letra inicial (J,C,V,G,E), opcional guion, luego dígitos. O solo dígitos.
-  function validateRif(value) {
-    if (!value) return false;
-    if (value.length > 20) return false;
-    const re = /^(?:[JCVGE](?:-?\d+)|\d+)$/i;
-    return re.test(value.trim());
-  }
+  
 
   const handleRifChange = (e) => {
     const v = e.target.value.slice(0, 20);
@@ -125,7 +120,7 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
       setRifError(null);
       return;
     }
-    setRifError(validateRif(v) ? null : 'Formato RIF inválido');
+    setRifError(validateRifUtil(v) ? null : 'Formato RIF inválido');
   };
 
   // Validación teléfono
