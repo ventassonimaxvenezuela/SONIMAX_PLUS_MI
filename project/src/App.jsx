@@ -277,16 +277,20 @@ const paginatedProducts = useMemo(() => {
 
   const handleLogin = async (credentials) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: credentials.email,
         password: credentials.password
       });
 
       if (error) throw error;
+      
+      // Si el login es exitoso, cerramos el modal y no devolvemos error.
       setIsAuthOpen(false);
+      return null; 
     } catch (error) {
       console.error('Error logging in:', error);
-      alert('Error al iniciar sesión: ' + error.message);
+      // Devolvemos el objeto de error para que el modal lo maneje.
+      return error;
     }
   };
 
