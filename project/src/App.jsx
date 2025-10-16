@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Toaster, toast } from 'react-hot-toast';
 import { Search, ShoppingBag, UserCircle } from 'lucide-react';
 import ProductCard from './components/ProductCard';
 import CategoryFilter from './components/CategoryFilter';
@@ -16,6 +17,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [view, setView] = useState('all');
   const [isCartOpen, setIsCartOpen] = useState(false);
+  // toast managed via react-hot-toast
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -147,7 +149,16 @@ function App() {
         .from('carritocompras')
         .select(`
           cantidad,
-          articulos (*)
+          articulos (
+            id,
+            codigo,
+            nombre,
+            preciodetal,
+            preciomayor, 
+            imagenes (
+              url
+            )
+          )
         `)
         .eq('user_id', user.id);
       
@@ -229,6 +240,8 @@ const paginatedProducts = useMemo(() => {
 
       await fetchCartItems();
       setIsCartOpen(true);
+      // Mostrar toast de confirmación usando react-hot-toast
+      toast.success(`${product.nombre} añadido al carrito.`);
     } catch (error) {
       console.error('Error updating cart:', error);
     }
@@ -271,7 +284,7 @@ const paginatedProducts = useMemo(() => {
       setIsAuthOpen(true);
       return;
     }
-    const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const total = cartItems.reduce((sum, item) => sum + item.preciodetal * item.quantity, 0);
     alert(`Total a pagar: $${total.toFixed(2)}`);
   };
 
@@ -456,6 +469,20 @@ const paginatedProducts = useMemo(() => {
             Usuarios
           </button>
         )}
+        {/* Botón de carrito */}
+        <div className="relative">
+          <button
+            onClick={() => setIsCartOpen(true)}
+            className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
+            aria-label="Abrir carrito"
+          >
+            <ShoppingBag className="w-5 h-5" />
+            {cartItems.length > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded-full bg-red-600 text-white">{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
+            )}
+          </button>
+        </div>
+
         {/* Botón de usuario y menú desplegable */}
         <div className="relative" ref={profileMenuRef}>
           {user ? (
@@ -776,6 +803,19 @@ const paginatedProducts = useMemo(() => {
         onClose={closeImageModal}
         imageSrc={selectedImage}
       />
+      <Toaster position="bottom-center" reverseOrder={false} />
+
+      {/* Botón flotante de carrito para móvil */}
+      <div className="fixed bottom-6 right-6 z-40 md:hidden">
+        <button
+          onClick={() => setIsCartOpen(true)}
+          className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-3 rounded-full shadow-lg"
+          aria-label="Abrir carrito"
+        >
+          <ShoppingBag className="w-5 h-5" />
+          <span className="font-medium">{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
+        </button>
+      </div>
     </div>
   );
 }
