@@ -2,16 +2,20 @@ import React from 'react';
 import { Trash2, Plus, Minus } from 'lucide-react';
 
 const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
+  const placeholder = '/assets/images/placeholder.svg';
+  const imgSrc = item.imagenes[0].url || placeholder;
+
   return (
     <div className="flex items-center gap-4 py-4 border-b">
       <img 
-        src={item.image} 
-        alt={item.name} 
+        src={imgSrc} 
+        alt={item.name}
+        onError={(e) => { e.target.onerror = null; e.target.src = placeholder; }}
         className="w-20 h-20 object-cover rounded-md"
       />
       <div className="flex-1">
-        <h3 className="font-medium">{item.name}</h3>
-        <p className="text-gray-600">${item.price}</p>
+        <h3 className="font-medium">{item.nombre}</h3>
+        <p className="text-gray-600">${item.preciodetal}</p>
       </div>
       <div className="flex items-center gap-2">
         <button
