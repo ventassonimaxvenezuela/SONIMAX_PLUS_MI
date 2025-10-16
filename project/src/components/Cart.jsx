@@ -3,7 +3,7 @@ import { ShoppingBag, X } from 'lucide-react';
 import CartItem from './CartItem';
 
 const Cart = ({ isOpen, onClose, items, onUpdateQuantity, onRemove, onCheckout }) => {
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const total = items.reduce((sum, item) => sum + item.preciodetal * item.quantity, 0);
 
   if (!isOpen) return null;
 
