@@ -15,7 +15,7 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
       />
       <div className="flex-1">
         <h3 className="font-medium">{item.nombre}</h3>
-        <p className="text-gray-600">${item.preciodetal}</p>
+        <p className="text-gray-600">${item.price}</p>
       </div>
       <div className="flex items-center gap-2">
         <button
