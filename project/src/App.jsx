@@ -143,35 +143,69 @@ function App() {
     }
   };
 
-  const fetchCartItems = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('carritocompras')
-        .select(`
-          cantidad,
-          articulos (
-            id,
-            codigo,
-            nombre,
-            preciodetal,
-            preciomayor, 
-            imagenes (
-              url
-            )
-          )
-        `)
-        .eq('user_id', user.id);
-      
-      if (error) throw error;
-      
-      setCartItems(data.map(item => ({
-        ...item.articulos,
-        quantity: item.cantidad
-      })));
-    } catch (error) {
-      console.error('Error fetching cart items:', error);
-    }
-  };
+ // Constants for user types to improve maintainability
+ const USER_TYPES = {
+   MASTER: 'master',
+   MAYORISTA: 'mayorista',
+   DETAL: 'detal' // Assuming default is detal
+ };
+
+ const fetchCartItems = async () => {
+   // Early return if user or userType is not available to prevent unnecessary API calls
+   if (!user || !userType) {
+     setCartItems([]);
+     return;
+   }
+
+   try {
+     // Determine price field based on user type
+     const isWholesale = userType === USER_TYPES.MASTER || userType === USER_TYPES.MAYORISTA;
+     const priceField = isWholesale ? 'preciomayor' : 'preciodetal';
+
+     // Build select query dynamically to reduce duplication
+     const selectQuery = `
+       cantidad,
+       articulos (
+         id,
+         codigo,
+         nombre,
+         preciodetal,
+         preciomayor,
+         imagenes (
+           url
+         )
+       )
+     `;
+
+     const { data, error } = await supabase
+       .from('carritocompras')
+       .select(selectQuery)
+       .eq('user_id', user.id);
+
+     if (error) throw error;
+
+     // Handle case where no data is returned
+     if (!data || data.length === 0) {
+       setCartItems([]);
+       return;
+     }
+
+     // Map data with appropriate price field
+     const mappedItems = data.map(item => ({
+       ...item.articulos,
+       price: item.articulos[priceField], // Dynamically set price
+       quantity: item.cantidad
+     }));
+
+     setCartItems(mappedItems);
+   } catch (error) {
+     console.error('Error fetching cart items:', error);
+     // Set empty cart on error to ensure UI consistency
+     setCartItems([]);
+     // Optionally show user-friendly error message
+     toast.error('Error al cargar el carrito. Inténtalo de nuevo.');
+   }
+ };
 
  const filteredProducts = useMemo(() => {
   // Si el usuario usa '*', separamos las palabras
@@ -284,7 +318,7 @@ const paginatedProducts = useMemo(() => {
       setIsAuthOpen(true);
       return;
     }
-    const total = cartItems.reduce((sum, item) => sum + item.preciodetal * item.quantity, 0);
+    const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
     alert(`Total a pagar: $${total.toFixed(2)}`);
   };
 
