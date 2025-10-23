@@ -3,6 +3,7 @@ import { Star, Clock, ShoppingCart, ShoppingBag } from 'lucide-react';
 
 
 const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userType }) => {
+  var visible = false;
   
 
   return (
@@ -45,6 +46,7 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userTy
         <div className="mt-3 grid grid-cols-2 gap-2">
           {userType !== 'master' && (
             <>
+            {visible && (
               <button
                 onClick={() => onOrder(product)}
                 className="flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
@@ -52,9 +54,10 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userTy
                 <ShoppingCart className="w-5 h-5" />
                 Comprar
               </button>
+            )}
               <button
                 onClick={() => onAddToCart(product)}
-                className="flex items-center justify-center gap-2 border border-gray-200 bg-white text-gray-800 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors"
+                className="flex items-center justify-center gap-2 border border-gray-200 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
               >
                 <ShoppingBag className="w-5 h-5" />
                 Añadir
