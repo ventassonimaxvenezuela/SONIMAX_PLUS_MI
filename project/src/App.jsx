@@ -17,6 +17,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [view, setView] = useState('all');
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartBump, setCartBump] = useState(false);
   // toast managed via react-hot-toast
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -31,6 +32,9 @@ function App() {
   const [inputValue, setInputValue] = useState('');
   const [showSearch, setShowSearch] = useState(true);
   const lastScrollY = useRef(window.scrollY);
+
+  const prevCountRef = useRef(0);
+  const bumpTimeoutRef = useRef(null);
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
@@ -237,6 +241,21 @@ const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredProducts.slice(start, start + pageSize);
   }, [filteredProducts, currentPage, pageSize]);
+
+  const totalItems = useMemo(() => cartItems.reduce((s, i) => s + (i.quantity || 0), 0), [cartItems]);
+
+  useEffect(() => {
+    if (prevCountRef.current !== totalItems) {
+      // animate when count changes after initial load
+      if (prevCountRef.current !== 0 || totalItems !== 0) {
+        setCartBump(true);
+        clearTimeout(bumpTimeoutRef.current);
+        bumpTimeoutRef.current = setTimeout(() => setCartBump(false), 450);
+      }
+      prevCountRef.current = totalItems;
+    }
+    return () => clearTimeout(bumpTimeoutRef.current);
+  }, [totalItems]);
 
   const handleAddToCart = async (product) => {
     if (!user) {
@@ -512,7 +531,7 @@ const paginatedProducts = useMemo(() => {
           >
             <ShoppingBag className="w-5 h-5" />
             {cartItems.length > 0 && (
-              <span className="ml-1 inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded-full bg-red-600 text-white">{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
+              <span className={"ml-1 inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded-full bg-red-600 text-white " + (cartBump ? 'animate-badge-bump' : '')}>{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
             )}
           </button>
         </div>
@@ -847,7 +866,7 @@ const paginatedProducts = useMemo(() => {
           aria-label="Abrir carrito"
         >
           <ShoppingBag className="w-5 h-5" />
-          <span className="font-medium">{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
+          <span className={"font-medium "+(cartBump? 'animate-badge-bump':'')}>{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
         </button>
       </div>
     </div>
