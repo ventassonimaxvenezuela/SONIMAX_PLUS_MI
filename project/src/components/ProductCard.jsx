@@ -4,6 +4,7 @@ import { Star, Clock, ShoppingCart, ShoppingBag } from 'lucide-react';
 
 const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userType }) => {
   var visible = false;
+  const [adding, setAdding] = useState(false);
   
 
   return (
@@ -56,8 +57,13 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userTy
               </button>
             )}
               <button
-                onClick={() => onAddToCart(product)}
-                className="flex items-center justify-center gap-2 border border-gray-200 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
+                onClick={() => {
+                  setAdding(true);
+                  try { onAddToCart(product); } finally {
+                    setTimeout(() => setAdding(false), 180);
+                  }
+                }}
+                className={"flex items-center justify-center gap-2 border border-gray-200 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors " + (adding ? 'animate-press' : '')}
               >
                 <ShoppingBag className="w-5 h-5" />
                 Añadir
