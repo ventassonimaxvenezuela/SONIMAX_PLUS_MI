@@ -10,6 +10,7 @@ import { supabase } from './lib/supabase';
 import UsuariosAdmin from './components/UsuariosAdmin';
 import RegisterPage from './components/RegisterPage';
 import ProfileEditor from './components/ProfileEditor';
+import { sendEmail } from './lib/sendemail';
 
 
 function App() {
@@ -400,13 +401,81 @@ const paginatedProducts = useMemo(() => {
     }
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (!user) {
       setIsAuthOpen(true);
       return;
     }
-    const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    alert(`Total a pagar: $${total.toFixed(2)}`);
+
+    try {
+      // Find the draft pedido
+      const { data: pedidoData, error: pedidoError } = await supabase
+        .from('pedidos')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('estado', 'borrador')
+        .single();
+
+      if (pedidoError) throw pedidoError;
+
+      // Update pedido status to 'pendiente'
+      const { error: updateError } = await supabase
+        .from('pedidos')
+        .update({ estado: 'pendiente' })
+        .eq('id', pedidoData.id);
+
+      if (updateError) throw updateError;
+
+      // Get order details for email
+      const { data: orderDetails, error: detailsError } = await supabase
+        .from('pedido_items')
+        .select(`
+          cantidad,
+          precio_unitario,
+          articulos (
+            codigo,
+            nombre
+          )
+        `)
+        .eq('pedido_id', pedidoData.id);
+
+      if (detailsError) throw detailsError;
+
+      // Calculate total
+      const total = orderDetails.reduce((sum, item) => sum + item.precio_unitario * item.cantidad, 0);
+      // Prepare Email Subject
+      const emailSubject = `Nuevo pedido de ${user.name} - ID: ${pedidoData.id}`;
+      // Prepare email content
+      const emailContent = `
+Nuevo pedido pendiente:
+
+Usuario: ${user.email}
+ID del pedido: ${pedidoData.id}
+
+Productos:
+${orderDetails.map(item => `- ${item.articulos.nombre} (${item.articulos.codigo}): ${item.cantidad} x $${item.precio_unitario.toFixed(2)} = $${(item.precio_unitario * item.cantidad).toFixed(2)}`).join('\n')}
+
+Total: $${total.toFixed(2)}
+      `;
+
+  // Send email using Supabase Edge Functions or external service
+  //console.log('Email to send:', emailContent);
+  // Await sendEmail so any errors are caught by the surrounding try/catch
+  await sendEmail(emailSubject, emailContent);
+  // Notify user
+  toast.success(`Pedido enviado exitosamente. Total: $${total.toFixed(2)}`);
+
+      // Clear cart and close modal
+      setCartItems([]);
+      setIsCartOpen(false);
+
+      // Refresh cart items (should be empty now)
+      await fetchCartItems();
+
+    } catch (error) {
+      console.error('Error processing checkout:', error);
+      alert('Error al procesar el pedido. Inténtalo de nuevo.');
+    }
   };
 
   const handleLogin = async (credentials) => {
