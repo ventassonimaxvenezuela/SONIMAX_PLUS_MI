@@ -169,9 +169,9 @@ function App() {
        .select('id')
        .eq('user_id', user.id)
        .eq('estado', 'borrador')
-       .single();
+       .maybeSingle();
 
-     if (pedidoError && pedidoError.code !== 'PGRST116') { // PGRST116 is no rows
+     if (pedidoError) {
        throw pedidoError;
      }
 
@@ -281,9 +281,14 @@ const paginatedProducts = useMemo(() => {
     }
 
     try {
+      console.log('User ID:', user.id);
+      console.log('User email:', user.email);
+
       // Determine price based on user type
       const isWholesale = userType === USER_TYPES.MASTER || userType === USER_TYPES.MAYORISTA;
       const precioUnitario = isWholesale ? product.preciomayor : product.preciodetal;
+
+      console.log('Finding draft pedido for user:', user.id);
 
       // Find or create draft pedido
       let { data: pedidoData, error: pedidoError } = await supabase
@@ -291,9 +296,17 @@ const paginatedProducts = useMemo(() => {
         .select('id')
         .eq('user_id', user.id)
         .eq('estado', 'borrador')
-        .single();
+        .maybeSingle(); // Changed to maybeSingle to handle no rows gracefully
 
-      if (pedidoError && pedidoError.code === 'PGRST116') { // No draft pedido exists
+      console.log('Pedido query result:', { data: pedidoData, error: pedidoError });
+
+      if (pedidoError) {
+        console.error('Error querying pedido:', pedidoError);
+        throw pedidoError;
+      }
+
+      if (!pedidoData) {
+        console.log('No draft pedido found, creating new one');
         const { data: newPedido, error: insertError } = await supabase
           .from('pedidos')
           .insert({
@@ -303,10 +316,14 @@ const paginatedProducts = useMemo(() => {
           .select('id')
           .single();
 
-        if (insertError) throw insertError;
+        if (insertError) {
+          console.error('Error creating new pedido:', insertError);
+          throw insertError;
+        }
         pedidoData = newPedido;
-      } else if (pedidoError) {
-        throw pedidoError;
+        console.log('New pedido created:', pedidoData);
+      } else {
+        console.log('Existing draft pedido found:', pedidoData);
       }
 
       const pedidoId = pedidoData.id;
@@ -359,9 +376,14 @@ const paginatedProducts = useMemo(() => {
         .select('id')
         .eq('user_id', user.id)
         .eq('estado', 'borrador')
-        .single();
+        .maybeSingle();
 
       if (pedidoError) throw pedidoError;
+
+      if (!pedidoData) {
+        alert('No hay pedido en borrador para procesar.');
+        return;
+      }
 
       const { error } = await supabase
         .from('pedido_items')
@@ -384,9 +406,14 @@ const paginatedProducts = useMemo(() => {
         .select('id')
         .eq('user_id', user.id)
         .eq('estado', 'borrador')
-        .single();
+        .maybeSingle();
 
       if (pedidoError) throw pedidoError;
+
+      if (!pedidoData) {
+        console.error('No draft pedido found for remove item');
+        return;
+      }
 
       const { error } = await supabase
         .from('pedido_items')
@@ -414,9 +441,14 @@ const paginatedProducts = useMemo(() => {
         .select('id')
         .eq('user_id', user.id)
         .eq('estado', 'borrador')
-        .single();
+        .maybeSingle();
 
       if (pedidoError) throw pedidoError;
+
+      if (!pedidoData) {
+        console.error('No draft pedido found for update quantity');
+        return;
+      }
 
       // Update pedido status to 'pendiente'
       const { error: updateError } = await supabase
@@ -444,13 +476,15 @@ const paginatedProducts = useMemo(() => {
       // Calculate total
       const total = orderDetails.reduce((sum, item) => sum + item.precio_unitario * item.cantidad, 0);
       // Prepare Email Subject
-      const emailSubject = `Nuevo pedido de ${user.name} - ID: ${pedidoData.id}`;
+      const pedidoIdFormatted = String(pedidoData.id).split('-')[0].toUpperCase();
+      console.log('Preparing email for pedido ID:', pedidoIdFormatted);
+      const emailSubject = `Nuevo pedido de ${user.email} - ID: ${pedidoIdFormatted}`;
       // Prepare email content
       const emailContent = `
 Nuevo pedido pendiente:
 
 Usuario: ${user.email}
-ID del pedido: ${pedidoData.id}
+ID del pedido: ${pedidoIdFormatted}
 
 Productos:
 ${orderDetails.map(item => `- ${item.articulos.nombre} (${item.articulos.codigo}): ${item.cantidad} x $${item.precio_unitario.toFixed(2)} = $${(item.precio_unitario * item.cantidad).toFixed(2)}`).join('\n')}
