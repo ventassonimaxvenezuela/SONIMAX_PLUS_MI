@@ -281,14 +281,10 @@ const paginatedProducts = useMemo(() => {
     }
 
     try {
-      console.log('User ID:', user.id);
-      console.log('User email:', user.email);
 
       // Determine price based on user type
       const isWholesale = userType === USER_TYPES.MASTER || userType === USER_TYPES.MAYORISTA;
       const precioUnitario = isWholesale ? product.preciomayor : product.preciodetal;
-
-      console.log('Finding draft pedido for user:', user.id);
 
       // Find or create draft pedido
       let { data: pedidoData, error: pedidoError } = await supabase
@@ -298,15 +294,12 @@ const paginatedProducts = useMemo(() => {
         .eq('estado', 'borrador')
         .maybeSingle(); // Changed to maybeSingle to handle no rows gracefully
 
-      console.log('Pedido query result:', { data: pedidoData, error: pedidoError });
-
       if (pedidoError) {
         console.error('Error querying pedido:', pedidoError);
         throw pedidoError;
       }
 
       if (!pedidoData) {
-        console.log('No draft pedido found, creating new one');
         const { data: newPedido, error: insertError } = await supabase
           .from('pedidos')
           .insert({
@@ -334,7 +327,7 @@ const paginatedProducts = useMemo(() => {
         .select('cantidad')
         .eq('pedido_id', pedidoId)
         .eq('articuloid', product.id)
-        .single();
+        .maybeSingle();
 
       if (existingItem) {
         const { error } = await supabase
@@ -491,9 +484,6 @@ ${orderDetails.map(item => `- ${item.articulos.nombre} (${item.articulos.codigo}
 
 Total: $${total.toFixed(2)}
       `;
-
-  // Send email using Supabase Edge Functions or external service
-  //console.log('Email to send:', emailContent);
   // Await sendEmail so any errors are caught by the surrounding try/catch
   await sendEmail(emailSubject, emailContent);
   // Notify user
