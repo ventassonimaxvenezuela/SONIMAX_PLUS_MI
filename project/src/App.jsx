@@ -10,6 +10,7 @@ import { supabase } from './lib/supabase';
 import UsuariosAdmin from './components/UsuariosAdmin';
 import RegisterPage from './components/RegisterPage';
 import ProfileEditor from './components/ProfileEditor';
+import { sendEmail } from './lib/sendemail';
 
 
 function App() {
@@ -162,13 +163,29 @@ function App() {
    }
 
    try {
-     // Determine price field based on user type
-     const isWholesale = userType === USER_TYPES.MASTER || userType === USER_TYPES.MAYORISTA;
-     const priceField = isWholesale ? 'preciomayor' : 'preciodetal';
+     // First, find the draft pedido
+     const { data: pedidoData, error: pedidoError } = await supabase
+       .from('pedidos')
+       .select('id')
+       .eq('user_id', user.id)
+       .eq('estado', 'borrador')
+       .maybeSingle();
 
-     // Build select query dynamically to reduce duplication
+     if (pedidoError) {
+       throw pedidoError;
+     }
+
+     if (!pedidoData) {
+       setCartItems([]);
+       return;
+     }
+
+     const pedidoId = pedidoData.id;
+
+     // Now query pedido_items with joins
      const selectQuery = `
        cantidad,
+       precio_unitario,
        articulos (
          id,
          codigo,
@@ -182,9 +199,9 @@ function App() {
      `;
 
      const { data, error } = await supabase
-       .from('carritocompras')
+       .from('pedido_items')
        .select(selectQuery)
-       .eq('user_id', user.id);
+       .eq('pedido_id', pedidoId);
 
      if (error) throw error;
 
@@ -194,10 +211,10 @@ function App() {
        return;
      }
 
-     // Map data with appropriate price field
+     // Map data with stored precio_unitario
      const mappedItems = data.map(item => ({
        ...item.articulos,
-       price: item.articulos[priceField], // Dynamically set price
+       price: item.precio_unitario, // Use the stored precio_unitario
        quantity: item.cantidad
      }));
 
@@ -264,28 +281,70 @@ const paginatedProducts = useMemo(() => {
     }
 
     try {
-      const { data: existingItem } = await supabase
-        .from('carritocompras')
-        .select('cantidad')
+
+      // Determine price based on user type
+      const isWholesale = userType === USER_TYPES.MASTER || userType === USER_TYPES.MAYORISTA;
+      const precioUnitario = isWholesale ? product.preciomayor : product.preciodetal;
+
+      // Find or create draft pedido
+      let { data: pedidoData, error: pedidoError } = await supabase
+        .from('pedidos')
+        .select('id')
         .eq('user_id', user.id)
+        .eq('estado', 'borrador')
+        .maybeSingle(); // Changed to maybeSingle to handle no rows gracefully
+
+      if (pedidoError) {
+        console.error('Error querying pedido:', pedidoError);
+        throw pedidoError;
+      }
+
+      if (!pedidoData) {
+        const { data: newPedido, error: insertError } = await supabase
+          .from('pedidos')
+          .insert({
+            user_id: user.id,
+            estado: 'borrador'
+          })
+          .select('id')
+          .single();
+
+        if (insertError) {
+          console.error('Error creating new pedido:', insertError);
+          throw insertError;
+        }
+        pedidoData = newPedido;
+        console.log('New pedido created:', pedidoData);
+      } else {
+        console.log('Existing draft pedido found:', pedidoData);
+      }
+
+      const pedidoId = pedidoData.id;
+
+      // Check if item already exists in pedido_items
+      const { data: existingItem } = await supabase
+        .from('pedido_items')
+        .select('cantidad')
+        .eq('pedido_id', pedidoId)
         .eq('articuloid', product.id)
-        .single();
+        .maybeSingle();
 
       if (existingItem) {
         const { error } = await supabase
-          .from('carritocompras')
+          .from('pedido_items')
           .update({ cantidad: existingItem.cantidad + 1 })
-          .eq('user_id', user.id)
+          .eq('pedido_id', pedidoId)
           .eq('articuloid', product.id);
 
         if (error) throw error;
       } else {
         const { error } = await supabase
-          .from('carritocompras')
+          .from('pedido_items')
           .insert({
-            user_id: user.id,
+            pedido_id: pedidoId,
             articuloid: product.id,
-            cantidad: 1
+            cantidad: 1,
+            precio_unitario: precioUnitario
           });
 
         if (error) throw error;
@@ -304,10 +363,25 @@ const paginatedProducts = useMemo(() => {
     if (newQuantity < 1) return;
 
     try {
-      const { error } = await supabase
-        .from('carritocompras')
-        .update({ cantidad: newQuantity })
+      // Find the draft pedido
+      const { data: pedidoData, error: pedidoError } = await supabase
+        .from('pedidos')
+        .select('id')
         .eq('user_id', user.id)
+        .eq('estado', 'borrador')
+        .maybeSingle();
+
+      if (pedidoError) throw pedidoError;
+
+      if (!pedidoData) {
+        alert('No hay pedido en borrador para procesar.');
+        return;
+      }
+
+      const { error } = await supabase
+        .from('pedido_items')
+        .update({ cantidad: newQuantity })
+        .eq('pedido_id', pedidoData.id)
         .eq('articuloid', productId);
 
       if (error) throw error;
@@ -319,10 +393,25 @@ const paginatedProducts = useMemo(() => {
 
   const handleRemoveFromCart = async (productId) => {
     try {
-      const { error } = await supabase
-        .from('carritocompras')
-        .delete()
+      // Find the draft pedido
+      const { data: pedidoData, error: pedidoError } = await supabase
+        .from('pedidos')
+        .select('id')
         .eq('user_id', user.id)
+        .eq('estado', 'borrador')
+        .maybeSingle();
+
+      if (pedidoError) throw pedidoError;
+
+      if (!pedidoData) {
+        console.error('No draft pedido found for remove item');
+        return;
+      }
+
+      const { error } = await supabase
+        .from('pedido_items')
+        .delete()
+        .eq('pedido_id', pedidoData.id)
         .eq('articuloid', productId);
 
       if (error) throw error;
@@ -332,13 +421,85 @@ const paginatedProducts = useMemo(() => {
     }
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (!user) {
       setIsAuthOpen(true);
       return;
     }
-    const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    alert(`Total a pagar: $${total.toFixed(2)}`);
+
+    try {
+      // Find the draft pedido
+      const { data: pedidoData, error: pedidoError } = await supabase
+        .from('pedidos')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('estado', 'borrador')
+        .maybeSingle();
+
+      if (pedidoError) throw pedidoError;
+
+      if (!pedidoData) {
+        console.error('No draft pedido found for update quantity');
+        return;
+      }
+
+      // Update pedido status to 'pendiente'
+      const { error: updateError } = await supabase
+        .from('pedidos')
+        .update({ estado: 'pendiente' })
+        .eq('id', pedidoData.id);
+
+      if (updateError) throw updateError;
+
+      // Get order details for email
+      const { data: orderDetails, error: detailsError } = await supabase
+        .from('pedido_items')
+        .select(`
+          cantidad,
+          precio_unitario,
+          articulos (
+            codigo,
+            nombre
+          )
+        `)
+        .eq('pedido_id', pedidoData.id);
+
+      if (detailsError) throw detailsError;
+
+      // Calculate total
+      const total = orderDetails.reduce((sum, item) => sum + item.precio_unitario * item.cantidad, 0);
+      // Prepare Email Subject
+      const pedidoIdFormatted = String(pedidoData.id).split('-')[0].toUpperCase();
+      console.log('Preparing email for pedido ID:', pedidoIdFormatted);
+      const emailSubject = `Nuevo pedido de ${user.email} - ID: ${pedidoIdFormatted}`;
+      // Prepare email content
+      const emailContent = `
+Nuevo pedido pendiente:
+
+Usuario: ${user.email}
+ID del pedido: ${pedidoIdFormatted}
+
+Productos:
+${orderDetails.map(item => `- ${item.articulos.nombre} (${item.articulos.codigo}): ${item.cantidad} x $${item.precio_unitario.toFixed(2)} = $${(item.precio_unitario * item.cantidad).toFixed(2)}`).join('\n')}
+
+Total: $${total.toFixed(2)}
+      `;
+  // Await sendEmail so any errors are caught by the surrounding try/catch
+  await sendEmail(emailSubject, emailContent);
+  // Notify user
+  toast.success(`Pedido enviado exitosamente. Total: $${total.toFixed(2)}`);
+
+      // Clear cart and close modal
+      setCartItems([]);
+      setIsCartOpen(false);
+
+      // Refresh cart items (should be empty now)
+      await fetchCartItems();
+
+    } catch (error) {
+      console.error('Error processing checkout:', error);
+      alert('Error al procesar el pedido. Inténtalo de nuevo.');
+    }
   };
 
   const handleLogin = async (credentials) => {
