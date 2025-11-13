@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { capitalizarCadaPalabra } from '../lib/validaciones';
+import { capitalizarCadaPalabra, normalizarEstado } from '../lib/validaciones';
 
 const estados = ['Borrador', 'Pendiente', 'En preparación', 'Completado', 'Cancelado'];
 
 const OrderDashboard = ({ user, userType }) => {
   const [orders, setOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('Pendiente'); // Default to 'Pendiente'
+  const [statusFilter, setStatusFilter] = useState('pendiente'); // Default to normalized 'pendiente'
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [sortField, setSortField] = useState('pedidoCode');
@@ -27,13 +27,20 @@ const OrderDashboard = ({ user, userType }) => {
       if (error) throw error;
 
       // Process data to calculate monto and format
-      const processedOrders = data.map(order => ({
-        ...order,
-        nombreCliente: order.razon_social,
-        fecha: order.created_at.split('T')[0], // YYYY-MM-DD
-        monto: order.monto,
-        pedidoCode: order.pedido_code
-      }));
+      const processedOrders = data.map(order => {
+        const estadoNormalized = normalizarEstado(order.estado || '');
+        const estadoDisplay = capitalizarCadaPalabra((order.estado || '').toString().replace(/_/g, ' '));
+        return {
+          ...order,
+          nombreCliente: order.razon_social,
+          fecha: order.created_at.split('T')[0], // YYYY-MM-DD
+          monto: order.monto,
+          pedidoCode: order.pedido_code,
+          // store normalized value in `estado` for easier comparisons/sorting
+          estado: estadoNormalized,
+          estadoDisplay
+        };
+      });
 
       setOrders(processedOrders);
     } catch (err) {
@@ -57,7 +64,7 @@ const OrderDashboard = ({ user, userType }) => {
       const matchesSearch = searchTerm === '' ||
         order.nombreCliente.toLowerCase().includes(searchTerm.toLowerCase()) ||
         order.pedidoCode.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStatus = statusFilter === 'Todos' || order.estado.toLowerCase() === statusFilter.toLowerCase();
+  const matchesStatus = statusFilter === 'todos' || order.estado === statusFilter;
       const orderDate = new Date(order.fecha);
       const fromDate = dateFrom ? new Date(dateFrom) : null;
       const toDate = dateTo ? new Date(dateTo) : null;
@@ -97,17 +104,18 @@ const OrderDashboard = ({ user, userType }) => {
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      const { error } = await supabase
+      const { data: dataupdated, error } = await supabase
         .from('pedidos')
-        .update({ estado: newStatus.toLowerCase() })
+        .update({ estado: newStatus })
         .eq('id', orderId);
       console.log(orderId, newStatus);
+      console.log(dataupdated);
       if (error) throw error;
 
       // Update local state
       setOrders(prevOrders =>
         prevOrders.map(order =>
-          order.id === orderId ? { ...order, estado: newStatus } : order
+          order.id === orderId ? { ...order, estado: newStatus, estadoDisplay: capitalizarCadaPalabra(newStatus.replace(/_/g, ' ')) } : order
         )
       );
     } catch (err) {
@@ -145,13 +153,13 @@ const OrderDashboard = ({ user, userType }) => {
           style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px', minWidth: '200px' }}
         />
         <select
-          value={capitalizarCadaPalabra(statusFilter)}
+          value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
         >
-          <option value="Todos">Todos los estados</option>
+          <option value="todos">Todos los estados</option>
           {estados.map(estado => (
-            <option key={estado} value={estado}>{estado}</option>
+            <option key={estado} value={normalizarEstado(estado)}>{estado}</option>
           ))}
         </select>
         <input
@@ -231,16 +239,16 @@ const OrderDashboard = ({ user, userType }) => {
                   <td style={{ padding: '12px', border: '1px solid #ddd' }}>{order.pedidoCode}</td>
                   <td style={{ padding: '12px', border: '1px solid #ddd' }}>{order.nombreCliente}</td>
                   <td style={{ padding: '12px', border: '1px solid #ddd' }}>{formatDate(order.fecha)}</td>
-                  <td style={{ padding: '12px', border: '1px solid #ddd' }}>{capitalizarCadaPalabra(order.estado)}</td>
+                  <td style={{ padding: '12px', border: '1px solid #ddd' }}>{order.estadoDisplay}</td>
                   <td style={{ padding: '12px', border: '1px solid #ddd' }}>${order.monto.toFixed(2)}</td>
                   <td style={{ padding: '12px', border: '1px solid #ddd' }}>
                     <select
-                      value={capitalizarCadaPalabra(order.estado)}
+                      value={order.estado}
                       onChange={(e) => handleStatusChange(order.id, e.target.value)}
                       style={{ padding: '4px', border: '1px solid #ccc', borderRadius: '4px' }}
                     >
                       {estados.map(estado => (
-                        <option key={estado} value={estado}>{estado}</option>
+                        <option key={estado} value={normalizarEstado(estado)}>{estado}</option>
                       ))}
                     </select>
                   </td>
