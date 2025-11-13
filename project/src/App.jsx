@@ -10,6 +10,7 @@ import { supabase } from './lib/supabase';
 import UsuariosAdmin from './components/UsuariosAdmin';
 import RegisterPage from './components/RegisterPage';
 import ProfileEditor from './components/ProfileEditor';
+import OrderDashboard from './components/OrderDashboard';
 import { sendEmail } from './lib/sendemail';
 
 
@@ -676,12 +677,20 @@ Total: $${total.toFixed(2)}
       <div className="flex items-center justify-end gap-4 mt-2">
         {/* Link a UsuariosAdmin solo para usuarios tipo master */}
         {user && userType === 'master' && (
-          <button
-            onClick={() => setView('usuariosAdmin')}
-            className="px-4 py-2 bg-emerald-700 text-white rounded hover:bg-emerald-800 text-sm"
-          >
-            Usuarios
-          </button>
+          <>
+            <button
+              onClick={() => setView('usuariosAdmin')}
+              className="px-4 py-2 bg-emerald-700 text-white rounded hover:bg-emerald-800 text-sm"
+            >
+              Usuarios
+            </button>
+            <button
+              onClick={() => setView('orderDashboard')}
+              className="px-4 py-2 bg-blue-700 text-white rounded hover:bg-blue-800 text-sm"
+            >
+              Pedidos
+            </button>
+          </>
         )}
         {/* Botón de carrito */}
         <div className="relative">
@@ -835,6 +844,16 @@ Total: $${total.toFixed(2)}
       ) : view === 'usuariosAdmin' && userType === 'master' ? (
         <div className="max-w-7xl mx-auto px-4 py-6">
           <UsuariosAdmin />
+          <button
+            className="mt-4 px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-600"
+            onClick={() => setView('all')}
+          >
+            Volver al catálogo
+          </button>
+        </div>
+      ) : view === 'orderDashboard' && userType === 'master' ? (
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <OrderDashboard user={user} userType={userType} />
           <button
             className="mt-4 px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-600"
             onClick={() => setView('all')}
