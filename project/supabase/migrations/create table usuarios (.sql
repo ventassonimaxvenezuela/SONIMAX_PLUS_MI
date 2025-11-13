@@ -44,3 +44,26 @@ end;
 $$;
 
 grant execute on function  select_user(varchar(120)) to anon, authenticated, service_role;
+
+-- Enable RLS on usuarios
+ALTER TABLE usuarios ENABLE ROW LEVEL SECURITY;
+
+-- Policies for usuarios
+CREATE POLICY "Authenticated users can view all usuarios"
+  ON usuarios
+  FOR SELECT
+  TO authenticated
+  USING (true);
+
+CREATE POLICY "Authenticated users can insert their own usuarios"
+  ON usuarios
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (auth_user_id = auth.uid());
+
+CREATE POLICY "Authenticated users can update their own usuarios"
+  ON usuarios
+  FOR UPDATE
+  TO authenticated
+  USING (auth_user_id = auth.uid())
+  WITH CHECK (auth_user_id = auth.uid());
