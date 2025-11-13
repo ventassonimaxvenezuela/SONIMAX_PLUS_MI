@@ -193,3 +193,27 @@ CREATE POLICY "Users can delete their own pedido_items"
       AND pedidos.user_id = auth.uid()
     )
   );
+
+-- Create order_selector function
+CREATE OR REPLACE FUNCTION order_selector()
+RETURNS TABLE (
+  id uuid,
+  pedido_code text,
+  monto numeric,
+  razon_social text,
+  created_at timestamp with time zone,
+  estado estado_pedido
+)
+LANGUAGE sql
+SECURITY DEFINER
+AS $$
+  SELECT pedidos.id, upper(right(pedidos.id::text , 8)) as pedido_code, sum( pedido_items.cantidad*pedido_items.precio_unitario) as monto, usuarios.razon_social, pedidos.created_at, pedidos.estado
+  FROM pedidos
+  INNER JOIN pedido_items ON pedidos.id = pedido_items.pedido_id
+  INNER JOIN auth.users ON pedidos.user_id = auth.users.id
+  INNER JOIN usuarios ON auth.users.id = usuarios.auth_user_id
+  GROUP BY pedidos.id, usuarios.razon_social, pedidos.created_at, pedidos.estado
+  ORDER BY created_at DESC, pedidos.id;
+$$;
+
+GRANT EXECUTE ON FUNCTION order_selector() TO authenticated;
