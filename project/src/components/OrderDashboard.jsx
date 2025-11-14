@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { capitalizarCadaPalabra, normalizarEstado } from '../lib/validaciones';
 
-const estados = ['Borrador', 'Pendiente', 'En preparación', 'Completado', 'Cancelado'];
+const estados = ['Pendiente', 'En preparación', 'Completado', 'Cancelado'];
 
 const OrderDashboard = ({ user, userType }) => {
   const [orders, setOrders] = useState([]);
@@ -10,7 +10,7 @@ const OrderDashboard = ({ user, userType }) => {
   const [statusFilter, setStatusFilter] = useState('pendiente'); // Default to normalized 'pendiente'
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const [sortField, setSortField] = useState('pedidoCode');
+  const [sortField, setSortField] = useState('fecha');
   const [sortDirection, setSortDirection] = useState('asc');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -30,10 +30,15 @@ const OrderDashboard = ({ user, userType }) => {
       const processedOrders = data.map(order => {
         const estadoNormalized = normalizarEstado(order.estado || '');
         const estadoDisplay = capitalizarCadaPalabra((order.estado || '').toString().replace(/_/g, ' '));
+        const utcDate = new Date(order.created_at);
+        const localYear = utcDate.getFullYear();
+        const localMonth = String(utcDate.getMonth() + 1).padStart(2, '0');
+        const localDay = String(utcDate.getDate()).padStart(2, '0');
+        const fecha = `${localYear}-${localMonth}-${localDay}`;
         return {
           ...order,
           nombreCliente: order.razon_social,
-          fecha: order.created_at.split('T')[0], // YYYY-MM-DD
+          fecha,
           monto: order.monto,
           pedidoCode: order.pedido_code,
           // store normalized value in `estado` for easier comparisons/sorting
@@ -104,12 +109,10 @@ const OrderDashboard = ({ user, userType }) => {
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      const { data: dataupdated, error } = await supabase
-        .from('pedidos')
-        .update({ estado: newStatus })
-        .eq('id', orderId);
-      console.log(orderId, newStatus);
-      console.log(dataupdated);
+      const { data: dataupdated, error } = await supabase.rpc('update_pedido_status', {
+        order_id: orderId,
+        new_status: newStatus
+      });
       if (error) throw error;
 
       // Update local state
@@ -130,7 +133,13 @@ const OrderDashboard = ({ user, userType }) => {
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('es-ES'); // DD/MM/YYYY
+    const options = {
+      timeZone: 'UTC', // ¡Esta es la clave! Usa la zona horaria UTC.
+      day: '2-digit',    // Formato DD
+      month: '2-digit', // Formato MM
+      year: 'numeric'   // Formato YYYY
+    };
+    return date.toLocaleDateString('es-ES', options); // DD/MM/YYYY
   };
 
   if (userType !== 'master') {
