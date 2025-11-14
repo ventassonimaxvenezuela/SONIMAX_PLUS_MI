@@ -213,6 +213,7 @@ AS $$
   INNER JOIN auth.users ON pedidos.user_id = auth.users.id
   INNER JOIN usuarios ON auth.users.id = usuarios.auth_user_id
   GROUP BY pedidos.id, usuarios.razon_social, pedidos.created_at, pedidos.estado
+  HAVING pedidos.estado <> 'borrador'
   ORDER BY created_at DESC, pedidos.id;
 $$;
 
