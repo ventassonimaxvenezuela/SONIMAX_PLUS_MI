@@ -472,13 +472,33 @@ const paginatedProducts = useMemo(() => {
       // Prepare Email Subject
       const pedidoIdFormatted = String(pedidoData.id).split('-')[0].toUpperCase();
       console.log('Preparing email for pedido ID:', pedidoIdFormatted);
-      const emailSubject = `Nuevo pedido de ${user.email} - ID: ${pedidoIdFormatted}`;
+      // Fetch additional user info (razon_social, telefono) from usuarios table
+      let razonSocial = null;
+      let telefonoUsuario = null;
+      try {
+        const { data: usuarioData, error: usuarioError } = await supabase
+          .from('usuarios')
+          .select('razon_social, telefono')
+          .eq('auth_user_id', user.id)
+          .maybeSingle();
+        if (!usuarioError && usuarioData) {
+          razonSocial = usuarioData.razon_social || null;
+          telefonoUsuario = usuarioData.telefono || null;
+        }
+      } catch (err) {
+        console.error('Error fetching usuario details:', err);
+      }
+
+      const subjectName = razonSocial || user.email;
+      const emailSubject = `Nuevo pedido de ${subjectName} - Nro: ${pedidoIdFormatted}`;
       // Prepare email content
       const emailContent = `
 Nuevo pedido pendiente:
 
-Usuario: ${user.email}
-ID del pedido: ${pedidoIdFormatted}
+Cliente: ${subjectName}
+Correro: ${user.email}
+Nro del pedido: ${pedidoIdFormatted}
+Teléfono: ${telefonoUsuario || 'No registrado'}
 
 Productos:
 ${orderDetails.map(item => `- ${item.articulos.nombre} (${item.articulos.codigo}): ${item.cantidad} x $${item.precio_unitario.toFixed(2)} = $${(item.precio_unitario * item.cantidad).toFixed(2)}`).join('\n')}
