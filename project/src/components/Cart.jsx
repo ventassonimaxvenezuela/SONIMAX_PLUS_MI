@@ -50,7 +50,7 @@ const Cart = ({ isOpen, onClose, items, onUpdateQuantity, onRemove, onCheckout }
               onClick={onCheckout}
               className="w-full bg-emerald-600 text-white py-3 rounded-lg hover:bg-emerald-700"
             >
-              Proceder al Pago
+              Realizar Pedido
             </button>
           </div>
         )}
