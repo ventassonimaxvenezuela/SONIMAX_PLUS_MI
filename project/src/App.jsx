@@ -103,7 +103,7 @@ function App() {
           .from('usuarios')
           .select('tipo_usuario')
           .eq('auth_user_id', user.id)
-          .single();
+          .maybeSingle();
         if (!error && data) setUserType(data.tipo_usuario);
         else setUserType(null);
       } else {
@@ -556,7 +556,7 @@ Total: $${total.toFixed(2)}
 
       if (error) throw error;
       setIsAuthOpen(false);
-      alert('Registro exitoso. Ya puedes iniciar sesión.');
+      toast.success('Registro exitoso. Ya puedes iniciar sesión.');
     } catch (error) {
       console.error('Error registering:', error);
       alert('Error al registrarse: ' + error.message);
