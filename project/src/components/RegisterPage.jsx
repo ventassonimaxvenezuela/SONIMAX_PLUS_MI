@@ -60,7 +60,7 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
         .from('usuarios')
         .select('email')
         .eq('email', email)
-        .single();
+        .maybeSingle();
 
       if (existingUser) {
         setError('El correo electrónico ya está en uso.');
