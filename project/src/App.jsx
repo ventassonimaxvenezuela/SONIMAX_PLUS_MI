@@ -885,7 +885,7 @@ Total: $${total.toFixed(2)}
         <main className="max-w-7xl mx-auto px-4 py-6">
         {/* Carrusel de imágenes solo si showCarousel es true */}
         {showCarousel && (
-          <div className="mb-6 w-full bg-gray-400 rounded-lg overflow-hidden flex items-center justify-center relative" style={{ minHeight: '200px' }}>
+          <div className="mb-6 w-full bg-gray-200 rounded-lg overflow-hidden flex items-center justify-center relative" style={{ minHeight: '160px' }}>
             <button
               onClick={handlePrev}
               aria-label="Anterior"
@@ -897,8 +897,7 @@ Total: $${total.toFixed(2)}
             <img
               src={carouselImages[carouselIndex]}
               alt={`Carrusel ${carouselIndex + 1}`}
-              className="w-full max-w-md object-cover snap-center transition-all duration-700"
-              style={{ minWidth: '100%' }}
+              className="w-full max-w-sm md:max-w-md object-cover snap-center transition-all duration-700 mx-auto"
             />
             <button
               onClick={handleNext}
@@ -963,7 +962,7 @@ Total: $${total.toFixed(2)}
 
         <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-2 py-4">
           <div>
-            <label className="mr-2 text-white">Productos por página:</label>
+            <label className="mr-2 text-gray-700">Productos por página:</label>
             <select
               value={pageSize}
               onChange={e => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
