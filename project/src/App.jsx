@@ -509,7 +509,7 @@ Total: $${total.toFixed(2)}
   // Await sendEmail so any errors are caught by the surrounding try/catch
   await sendEmail(emailSubject, emailContent);
   // Notify user
-  toast.success(`Pedido enviado exitosamente. Total: $${total.toFixed(2)}`);
+    toast.success(`Pedido enviado exitosamente. Total: $${total.toFixed(2)}`);
 
       // Clear cart and close modal
       setCartItems([]);
@@ -517,6 +517,12 @@ Total: $${total.toFixed(2)}
 
       // Refresh cart items (should be empty now)
       await fetchCartItems();
+
+      // Volver al catálogo principal y resetear filtros para mostrar todos los productos
+      setView('all');
+      setSelectedCategory('all');
+      setSearchTerm('');
+      setCurrentPage(1);
 
     } catch (error) {
       console.error('Error processing checkout:', error);
