@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Toaster, toast } from 'react-hot-toast';
 import { Search, ShoppingBag, UserCircle } from 'lucide-react';
 import ProductCard from './components/ProductCard';
@@ -12,6 +12,7 @@ import RegisterPage from './components/RegisterPage';
 import ProfileEditor from './components/ProfileEditor';
 import OrderDashboard from './components/OrderDashboard';
 import { sendEmail } from './lib/sendemail';
+import ConfirmOrder from './components/ConfirmOrder';
 
 
 function App() {
@@ -422,7 +423,7 @@ const paginatedProducts = useMemo(() => {
     }
   };
 
-  const handleCheckout = async () => {
+  const handleConfirmOrder = async () => {
     if (!user) {
       setIsAuthOpen(true);
       return;
@@ -881,6 +882,22 @@ Total: $${total.toFixed(2)}
             Volver al catálogo
           </button>
         </div>
+      ) : view === 'confirmOrder' ? (
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <ConfirmOrder
+            items={cartItems}
+            total={cartItems.reduce((s,i)=>s + (i.price * i.quantity || 0), 0)}
+            user={user}
+            onCancel={() => setView('all')}
+            onConfirm={handleConfirmOrder}
+          />
+          <button
+            className="mt-4 px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-600"
+            onClick={() => setView('all')}
+          >
+            Volver al catálogo
+          </button>
+        </div>
       ) : (
         <main className="max-w-7xl mx-auto px-4 py-6">
         {/* Carrusel de imágenes solo si showCarousel es true */}
@@ -1039,7 +1056,7 @@ Total: $${total.toFixed(2)}
         items={cartItems}
         onUpdateQuantity={handleUpdateQuantity}
         onRemove={handleRemoveFromCart}
-        onCheckout={handleCheckout}
+        onCheckout={() => { setIsCartOpen(false); setView('confirmOrder'); }}
       />
 
       <AuthModal
