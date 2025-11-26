@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Toaster, toast } from 'react-hot-toast';
-import { Search, ShoppingBag, UserCircle } from 'lucide-react';
+import { Search,  ShoppingCart, UserCircle } from 'lucide-react';
 import ProductCard from './components/ProductCard';
 import CategoryFilter from './components/CategoryFilter';
 import Cart from './components/Cart';
@@ -93,12 +93,16 @@ function App() {
 
   useEffect(() => {
     if (user) {
+      fetchUserType();
       fetchCartItems();
     }
-  }, [user]);
+  }, [user, userType]);
 
   useEffect(() => {
-    const fetchUserType = async () => {
+    
+    fetchUserType();
+  }, [userType]);
+const fetchUserType = async () => {
       if (user) {
         const { data, error } = await supabase
           .from('usuarios')
@@ -111,9 +115,6 @@ function App() {
         setUserType(null);
       }
     };
-    fetchUserType();
-  }, [user]);
-
   const fetchProducts = async () => {
     try {
       const { data: articulosData, error: articuloserror } = await supabase
@@ -199,7 +200,6 @@ function App() {
          )
        )
      `;
-
      const { data, error } = await supabase
        .from('pedido_items')
        .select(selectQuery)
@@ -726,7 +726,7 @@ Total: $${total.toFixed(2)}
             className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-full text-white hover:text-gray-800"
             aria-label="Abrir carrito"
           >
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingCart className="w-5 h-5" />
             {cartItems.length > 0 && (
               <span className={"ml-1 inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium rounded-full bg-red-600 text-white " + (cartBump ? 'animate-badge-bump' : '')}>{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
             )}
@@ -1087,7 +1087,7 @@ Total: $${total.toFixed(2)}
           className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-3 rounded-full shadow-lg"
           aria-label="Abrir carrito"
         >
-          <ShoppingBag className="w-5 h-5" />
+          <ShoppingCart className="w-5 h-5" />
           <span className={"font-medium "+(cartBump? 'animate-badge-bump':'')}>{cartItems.reduce((s,i)=>s+i.quantity,0)}</span>
         </button>
       </div>
