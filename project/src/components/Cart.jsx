@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, X } from 'lucide-react';
+import { ShoppingCart, X } from 'lucide-react';
 import CartItem from './CartItem';
 
 const Cart = ({ isOpen, onClose, items, onUpdateQuantity, onRemove, onCheckout }) => {
@@ -12,7 +12,7 @@ const Cart = ({ isOpen, onClose, items, onUpdateQuantity, onRemove, onCheckout }
       <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-xl flex flex-col">
         <div className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-6 h-6" />
+            <ShoppingCart className="w-6 h-6" />
             <h2 className="text-lg font-semibold">Carrito de Compras</h2>
           </div>
           <button
