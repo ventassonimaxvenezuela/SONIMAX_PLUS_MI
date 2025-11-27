@@ -13,6 +13,7 @@ import ProfileEditor from './components/ProfileEditor';
 import OrderDashboard from './components/OrderDashboard';
 import { sendEmail } from './lib/sendemail';
 import ConfirmOrder from './components/ConfirmOrder';
+import ResetPasswordPage from './components/ResetPasswordPage';
 
 
 function App() {
@@ -80,7 +81,11 @@ function App() {
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (_event === 'PASSWORD_RECOVERY') {
+         setView('resetPassword');
+      } else {
       setUser(session?.user ?? null);
+    };
     });
 
     return () => subscription.unsubscribe();
@@ -99,9 +104,11 @@ function App() {
   }, [user, userType]);
 
   useEffect(() => {
-    
+
     fetchUserType();
   }, [userType]);
+
+  
 const fetchUserType = async () => {
       if (user) {
         const { data, error } = await supabase
@@ -856,7 +863,9 @@ Total: $${total.toFixed(2)}
   </header>
       
       {/* Vistas: registro, admin, perfil o catálogo */}
-      {view === 'register' ? (
+      {view === 'resetPassword' ? (
+        <ResetPasswordPage onComplete={() => setView('all')} />
+      ) : view === 'register' ? (
         <RegisterPage
           onCancel={() => setView('all')}
           onRegistered={() => setView('all')}

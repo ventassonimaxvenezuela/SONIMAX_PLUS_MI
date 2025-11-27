@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Mail, Lock } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import ForgotPasswordModal from './ForgotPasswordModal';
 
 // Función de retardo (sleep)
 function sleep(ms) {
@@ -18,6 +19,7 @@ const AuthModal = ({ isOpen, onClose, onLogin, openRegisterPage }) => {
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   // Limpiar el estado cuando el modal se cierra o cambia de modo
   useEffect(() => {
@@ -122,16 +124,28 @@ const AuthModal = ({ isOpen, onClose, onLogin, openRegisterPage }) => {
           </button>
         </form>
 
-        <div className="mt-4 text-center">
+        <div className="mt-4 text-center space-y-2">
+          <button
+            onClick={() => setShowForgotPassword(true)}
+            className="text-sm text-emerald-600 hover:text-emerald-700 block"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
           <button
             onClick={() => {
               if (openRegisterPage) openRegisterPage();
             }}
-            className="text-sm text-emerald-600 hover:text-emerald-700"
+            className="text-sm text-emerald-600 hover:text-emerald-700 block"
           >
             ¿No tienes cuenta? Regístrate
           </button>
         </div>
+
+        <ForgotPasswordModal
+          isOpen={showForgotPassword}
+          onClose={() => setShowForgotPassword(false)}
+          onBackToLogin={() => setShowForgotPassword(false)}
+        />
       </div>
     </div>
   );
