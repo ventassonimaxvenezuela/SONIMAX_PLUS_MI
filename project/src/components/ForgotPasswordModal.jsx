@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Mail } from 'lucide-react';
+import { useState } from 'react';
+import { X, Mail, ArrowLeft } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 const ForgotPasswordModal = ({ isOpen, onClose, onBackToLogin }) => {
@@ -41,64 +41,86 @@ const ForgotPasswordModal = ({ isOpen, onClose, onBackToLogin }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md relative">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 transition-all duration-300">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md relative overflow-hidden transform transition-all scale-100">
+        {/* Header Decoration */}
+        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-400 to-emerald-600"></div>
+
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 p-2 hover:bg-gray-100 rounded-full"
+          className="absolute right-4 top-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors focus:outline-none"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-semibold">Recuperar Contraseña</h2>
-          <p className="text-gray-600 mt-2">Ingresa tu correo electrónico para recibir un enlace de recuperación.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                placeholder="tu@email.com"
-                required
-              />
+        <div className="p-8">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-600">
+              <Mail className="w-8 h-8" />
             </div>
+            <h2 className="text-2xl font-bold text-gray-800">
+              Recuperar Contraseña
+            </h2>
+            <p className="text-gray-500 mt-2">Ingresa tu correo para recibir las instrucciones</p>
           </div>
 
-          {error && (
-            <div className="p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
-              {error}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Correo Electrónico</label>
+              <div className="relative group">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500 transition-colors w-5 h-5" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all bg-gray-50 focus:bg-white"
+                  placeholder="tu@email.com"
+                  required
+                />
+              </div>
             </div>
-          )}
 
-          {message && (
-            <div className="p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm">
-              {message}
-            </div>
-          )}
+            {error && (
+              <div className="p-4 bg-red-50 border border-red-100 text-red-600 rounded-xl text-sm flex items-start gap-2 animate-shake">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+                {error}
+              </div>
+            )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-emerald-300 disabled:cursor-wait"
-          >
-            {loading ? 'Enviando...' : 'Enviar Enlace de Recuperación'}
-          </button>
-        </form>
+            {message && (
+              <div className="p-4 bg-green-50 border border-green-100 text-green-700 rounded-xl text-sm flex items-start gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                {message}
+              </div>
+            )}
 
-        <div className="mt-4 text-center">
-          <button
-            onClick={onBackToLogin}
-            className="text-sm text-emerald-600 hover:text-emerald-700"
-          >
-            ← Volver al inicio de sesión
-          </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-emerald-600 text-white py-3 rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 font-medium disabled:bg-emerald-300 disabled:cursor-wait transform active:scale-[0.98]"
+            >
+              {loading ? (
+                <div className="flex items-center justify-center gap-2">
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Enviando...</span>
+                </div>
+              ) : 'Enviar Enlace'}
+            </button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <button
+              onClick={onBackToLogin}
+              className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-emerald-600 transition-colors font-medium group"
+            >
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              Volver al inicio de sesión
+            </button>
+          </div>
         </div>
       </div>
     </div>
