@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import ciudadesData from '../ciudades.json';
 import { validateRif as validateRifUtil } from '../lib/validaciones';
@@ -111,7 +111,7 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
     }
   };
 
-  
+
 
   const handleRifChange = (e) => {
     const v = e.target.value.slice(0, 20);
@@ -258,7 +258,7 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
 
         {error && <div className="mb-4 text-red-600">{error}</div>}
 
-  <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">RIF/Cédula</label>
             <input value={rif} onChange={handleRifChange} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" maxLength={20} minLength={5} placeholder="RIF/Cédula" required />
@@ -266,8 +266,8 @@ const RegisterPage = ({ onCancel, onRegistered, onRegister }) => {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Razón Social</label>
-            <input value={razonSocial} onChange={e => setRazonSocial(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" maxLength={200} minLength={3} 
-            placeholder='Nombre o Razon Social' required />
+            <input value={razonSocial} onChange={e => setRazonSocial(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" maxLength={200} minLength={3}
+              placeholder='Nombre o Razon Social' required />
           </div>
 
           <div>
