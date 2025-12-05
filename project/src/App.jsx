@@ -748,23 +748,6 @@ Total: $${total.toFixed(2)}
 
       {/* Toolbar secundario debajo del logo */}
       <div className="flex items-center justify-end gap-4 mt-2">
-        {/* Link a UsuariosAdmin solo para usuarios tipo master */}
-        {user && userType === 'master' && (
-          <>
-            <button
-              onClick={() => setView('usuariosAdmin')}
-              className="px-4 py-2 bg-emerald-700 text-white rounded hover:bg-emerald-800 text-sm"
-            >
-              Usuarios
-            </button>
-            <button
-              onClick={() => setView('orderDashboard')}
-              className="px-4 py-2 bg-blue-700 text-white rounded hover:bg-blue-800 text-sm"
-            >
-              Pedidos
-            </button>
-          </>
-        )}
         {/* Botón de carrito */}
         <div className="relative">
           <button
@@ -810,6 +793,28 @@ Total: $${total.toFixed(2)}
               >
                 Mi Perfil
               </button>
+              {userType === 'master' && (
+                <>
+                  <button
+                    onClick={() => {
+                      setView('usuariosAdmin');
+                      setIsProfileMenuOpen(false);
+                    }}
+                    className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+                  >
+                    Usuarios
+                  </button>
+                  <button
+                    onClick={() => {
+                      setView('orderDashboard');
+                      setIsProfileMenuOpen(false);
+                    }}
+                    className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+                  >
+                    Pedidos
+                  </button>
+                </>
+              )}
               <button
                 onClick={async () => {
                   await supabase.auth.signOut();
