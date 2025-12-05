@@ -125,6 +125,7 @@ function App() {
          setView('resetPassword');
       } else {
       setUser(session?.user ?? null);
+      fetchUserType();
     };
     });
 
@@ -189,7 +190,6 @@ const fetchUserType = async () => {
       const { data, error } = await supabase
         .from('departamentos')
         .select('*');
-      
       if (error) throw error;
       setCategories(data);
     } catch (error) {
@@ -205,8 +205,7 @@ const fetchUserType = async () => {
  };
 
  const fetchCartItems = async () => {
-   // Early return if user or userType is not available to prevent unnecessary API calls
-   if (!user || !userType) {
+   if (!user) {
      setCartItems([]);
      return;
    }
@@ -362,10 +361,7 @@ const paginatedProducts = useMemo(() => {
           throw insertError;
         }
         pedidoData = newPedido;
-        console.log('New pedido created:', pedidoData);
-      } else {
-        console.log('Existing draft pedido found:', pedidoData);
-      }
+      } 
 
       const pedidoId = pedidoData.id;
 
@@ -518,7 +514,6 @@ const paginatedProducts = useMemo(() => {
       const total = orderDetails.reduce((sum, item) => sum + item.precio_unitario * item.cantidad, 0);
       // Prepare Email Subject
       const pedidoIdFormatted = String(pedidoData.id).split('-')[0].toUpperCase();
-      console.log('Preparing email for pedido ID:', pedidoIdFormatted);
       // Fetch additional user info (razon_social, telefono) from usuarios table
       let razonSocial = null;
       let telefonoUsuario = null;
@@ -597,7 +592,7 @@ Total: $${total.toFixed(2)}
 
   const handleRegister = async (userData) => {
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: userData.email,
         password: userData.password,
         options: {
@@ -610,6 +605,7 @@ Total: $${total.toFixed(2)}
       if (error) throw error;
       setIsAuthOpen(false);
       toast.success('Registro exitoso. Ya puedes iniciar sesión.');
+      fetchUserType();
     } catch (error) {
       console.error('Error registering:', error);
       alert('Error al registrarse: ' + error.message);
