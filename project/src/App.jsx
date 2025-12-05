@@ -37,6 +37,46 @@ function App() {
   const [showSearch, setShowSearch] = useState(true);
   const lastScrollY = useRef(window.scrollY);
 
+  // Version check to avoid stale cached JS: fetch /version.txt with no-store
+  useEffect(() => {
+    let currentVersion = null;
+    let stopped = false;
+
+    const checkVersion = async () => {
+      try {
+        // fetch without cache; add timestamp to avoid any intermediary caching
+        const res = await fetch('/version.txt?ts=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const serverVersion = (await res.text()).trim();
+        if (currentVersion && serverVersion && serverVersion !== currentVersion) {
+          // notify and reload to ensure new JS executes
+          toast.success('Nueva versión disponible. Actualizando...');
+          // small delay so user sees toast
+          setTimeout(() => {
+            try { window.location.reload(); } catch (e) { window.location.href = window.location.href; }
+          }, 1000);
+        }
+        currentVersion = serverVersion;
+      } catch (err) {
+        // ignore network errors — check again later
+        console.error('Version check failed', err);
+      }
+    };
+
+    // initial check
+    checkVersion();
+    // check periodically and on window focus
+    const intervalId = setInterval(checkVersion, 30_000);
+    const onFocus = () => { checkVersion(); };
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      stopped = true;
+      clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
+
   const prevCountRef = useRef(0);
   const bumpTimeoutRef = useRef(null);
 
@@ -126,8 +166,7 @@ const fetchUserType = async () => {
     try {
       const { data: articulosData, error: articuloserror } = await supabase
         .from('articulos')
-        .select(`*`);
-      
+        .select('*');
       if (articuloserror) throw articuloserror;
       const { data: imagenesData, error: imagenesError } = await supabase
           .from('imagenes')

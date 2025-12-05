@@ -1,6 +1,38 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+
+const setMetaTag = (nameOrProperty, value, isProperty = false) => {
+  if (!value) return null;
+  const selector = isProperty ? `meta[property='${nameOrProperty}']` : `meta[name='${nameOrProperty}']`;
+  let el = document.querySelector(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    if (isProperty) el.setAttribute('property', nameOrProperty);
+    else el.setAttribute('name', nameOrProperty);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', value);
+  return el;
+};
 
 const ProductDetails = ({ product, onAddToCart, onClose }) => {
+  useEffect(() => {
+    if (!product) return;
+    const prevTitle = document.title;
+    document.title = `${product.nombre} — SONIMAX`;
+
+    const desc = product.descripcion ? product.descripcion.substring(0, 150) : '';
+
+    const metaDescription = setMetaTag('description', desc);
+    const ogTitle = setMetaTag('og:title', `${product.nombre} — SONIMAX`, true);
+    const ogDesc = setMetaTag('og:description', desc, true);
+    const ogImage = setMetaTag('og:image', product.imagenes?.[0]?.url || '/assets/images/og-default.png', true);
+
+    return () => {
+      document.title = prevTitle;
+      // leave meta tags present but don't try to fully restore originals
+    };
+  }, [product]);
+
   if (!product) return null;
 
   return (
