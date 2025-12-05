@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Star, Clock, ShoppingCart, ShoppingBag } from 'lucide-react';
 
 
-const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user }) => {
+const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user, userType }) => {
+  var visible = false;
+  const [adding, setAdding] = useState(false);
   
 
   return (
@@ -30,7 +32,12 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user }) => {
         {user ? (
           <>
             <p className='text-base font-semibold text-gray-700'>Precio Detal: <span className="text-lg font-bold text-gray-900">${Number(product.preciodetal).toFixed(2)}</span></p>
-            <p className='text-base font-semibold text-gray-700'>Precio Mayor: <span className="text-lg font-bold text-gray-900">${Number(product.preciomayor).toFixed(2)}</span></p>
+            {(userType === 'master' || userType === 'mayorista') && (
+              <p className='text-base font-semibold text-gray-700'>Precio Mayor: <span className="text-lg font-bold text-gray-900">${Number(product.preciomayor).toFixed(2)}</span></p>
+            )}
+            {userType === 'master' && (
+              <p className='text-base font-semibold text-gray-700'>Cantidad/Existencia: <span className="text-lg font-bold text-gray-900">{Number(product.cantidad).toFixed(2)}</span></p>
+            )}
           </>
         ) : (
           <div className="mb-2">
@@ -38,13 +45,31 @@ const ProductCard = ({ product, onOrder, onAddToCart, onImageClick, user }) => {
           </div>
         )}
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button
-            onClick={() => onOrder(product)}
-            className="flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
-          >
-            <ShoppingCart className="w-5 h-5" />
-            Comprar
-          </button>
+          {userType !== 'master' && (
+            <>
+            {visible && (
+              <button
+                onClick={() => onOrder(product)}
+                className="flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors"
+              >
+                <ShoppingCart className="w-5 h-5" />
+                Comprar
+              </button>
+            )}
+              <button
+                onClick={() => {
+                  setAdding(true);
+                  try { onAddToCart(product); } finally {
+                    setTimeout(() => setAdding(false), 180);
+                  }
+                }}
+                className={"flex items-center justify-center gap-2 border border-gray-200 bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors " + (adding ? 'animate-press' : '')}
+              >
+                <ShoppingBag className="w-5 h-5" />
+                Añadir
+              </button>
+            </>
+          )}
         </div>
       </div>
       
