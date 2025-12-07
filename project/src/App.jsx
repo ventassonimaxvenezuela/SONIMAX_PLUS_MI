@@ -655,9 +655,9 @@ Total: $${total.toFixed(2)}
 
   // Carrusel
   const carouselImages = [
-    '/assets/images/carrusel1.png',
-    '/assets/images/carrusel2.png',
-    '/assets/images/carrusel3.png',
+    'https://i.ibb.co/mV8gXzMY/SISTEMA-DE-ALARMA-CAR-CON-ENCENDIDOCONTROL.jpg',
+    'https://i.ibb.co/XHwtyBR/AUD-BT-STN-29-CUERNOS-HEADSET.jpg',
+    'https://i.ibb.co/1fhthqGT/PANTALLA-4-3-No-X43-RCA-HEMBRA-10940.jpg',
   ];
   const [carouselIndex, setCarouselIndex] = useState(0);
   const carouselInterval = useRef(null);
